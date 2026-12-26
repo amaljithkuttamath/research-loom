@@ -172,7 +172,7 @@ Anthropic engineering post, June 2025 (https://www.anthropic.com/engineering/mul
 
 **Problem with 20 questions.** SciConBench reports paired-difference variance 0.0457 (Appendix G). Using it, my calculation of the smallest gap detectable at 80% power: 20 questions 0.134 F1, 40: 0.095, 60: 0.077, 100: 0.060, 132: 0.052, 268: 0.037 (their figure). Gains in the best report study were 0.7 to 3.7 points on a 100-point scale. Twenty questions cannot see that. Repeats reduce run noise, not question variety. The variance is from another metric and domain, so treat it as a guide.
 
-**Arms, all at equal total dollars or tokens, with 1x and 2x budgets reported:** (1) bare agent with continue-until-budget; (2) Loom gates in one context; (3) Loom gates in parallel; (4) Feynman. Arm 2 against 3 answers "do agents help"; arm 1 against 2 answers "does Loom's process help". The present plan mixes these up. Tune all arms on separate questions.
+**Arms, all at equal total dollars or tokens, with 1x and 2x budgets reported:** (1) bare agent with continue-until-budget; (2) Loom gates in one context; (3) Loom gates in parallel; (4) another research agent. Arm 2 against 3 answers "do agents help"; arm 1 against 2 answers "does Loom's process help". The present plan mixes these up. Tune all arms on separate questions.
 
 **Reuse:**
 

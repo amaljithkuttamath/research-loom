@@ -35,7 +35,7 @@ What was in conflict between the six plans, what was chosen and why, and which f
 | C25 | `Check.result` names (`pass`, `fail`) invite showing a miss as wrong | Kept as a sorting key that is never displayed; wording comes only from the tables | Least change to stored data; the display rule is what matters | records 2 |
 | C26 | Research test came after splitting in 01 | Step 1 for arms 1, 2 and 4 runs right after the loop and challenge exist (slice 7); splitting, fit and review are tested later as added arms | The question "does the loop help at all" should be answered before more is built on it | 01 (8), build-order |
 | C27 | The app came last (slice 12); the owner asked for a UI people work in | Its four main screens move to slice 5; the rest stay in slice 12 | A stated goal should not be the last thing built, and slice 5 already adds the read calls it needs | build-order, 06 (8) |
-| C28 | The joined plan folded ten skills into stage files, dropped swapping, several goals and paper runs, and left out Feynman's experiment workflows without saying so | All restored or placed in `skills-and-features.md`; experiments become steps 13 and 14 | The owner asked where they had gone. Losing working behaviour silently is a defect | 01, records, build-order, README |
+| C28 | The joined plan folded ten skills into stage files, dropped swapping, several goals and paper runs, and left out experiment workflows without saying so | All restored or placed in `skills-and-features.md`; experiments become steps 13 and 14 | The owner asked where they had gone. Losing working behaviour silently is a defect | 01, records, build-order, README |
 
 ## 2. What is measured, what is a guess
 
@@ -84,7 +84,7 @@ Nothing in the design has been tested on text that is not mostly English.
 | Under 40% of key sentences carry evidence in Claude Code (slice 2) | Make aliases and Loom's reader the default route |
 | Stop rules fail on real models (slice 3) | Check and write the Report; never ask again |
 | Loop is not ahead of a bare agent at equal cost (slice 7, then all 129 tasks) | Ship Proof plus a thin prompt; say "better proven, not better"; skip splitting except paper-against-code |
-| Loop trails Feynman | Copy the difference before adding anything |
+| Loop trails the other research agent | Copy the difference before adding anything |
 | Split does not beat one loop (slice 10) | Remove splitting from briefs |
 | Reviewer fails its bars on every model, or people confirm under half the recoveries (slice 8) | Opinions opt-in and labelled unmeasured; ship code checks only |
 | Agents' layouts are invalid or no clearer (slice 6) | Remove the agent's choice; code places a table where a disagreement exists |

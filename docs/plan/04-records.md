@@ -35,7 +35,7 @@ What this shows: both keep every write. SQLite is faster on single lookups, but 
 - **Existing code.** `record.py` already appends JSONL under a lock, with 37 tests and a benchmark built on it.
 - **Live updates.** A byte offset is a complete cursor.
 - **Where it runs.** SQLite's WAL mode needs shared memory and fails on some network mounts; claimcite's changelog records a fallback for exactly this. Loom runs in cloud sandboxes. **Untested** by us.
-- Related projects split by shape: servers use a database (gb369rtl: SQLite/Postgres), skills and CLIs use files (Feynman, verified-research). Mareforma's signed SQLite graph is the costly end and we cut that (section 6).
+- Related projects split by shape: servers use a database (gb369rtl: SQLite/Postgres), skills and CLIs use files (another research agent, verified-research). Mareforma's signed SQLite graph is the costly end and we cut that (section 6).
 
 **When to add the index:** when E1 or U1 exceeds 100 ms on a real project (by these numbers, past roughly 200–400 runs), or the UI needs free-text search across runs. It is a cache: delete it and it rebuilds in seconds.
 

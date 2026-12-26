@@ -2,7 +2,7 @@
 
 Integrated version. Records, fields, states and their wording, the View record, the layout blocks and operation signatures are defined in `records.md` and not repeated here; settled conflicts are in `decisions.md`; the build sequence is `build-order.md`. `<name>` is the one name placeholder; the naming section below is the evidence for the owner's choice.
 
-Read for this plan: README.md, install.py, pyproject.toml, plugin manifests, hooks/hooks.json, src/loom_capture/{page.html,page.py,cli.py,audit.py labels}, docs/source-check.png, Feynman 0.5.90 package (README, install scripts, preview skill), gb369rtl/deep-research and citefact READMEs, the fresh design. Web checks on 2026-12-26: feynman.is, github.com/assafelovic/gpt-researcher, PyPI, npm, GitHub repository search, rdap.org. I could not read other repositories' star counts through the API in this session.
+Read for this plan: README.md, install.py, pyproject.toml, plugin manifests, hooks/hooks.json, src/loom_capture/{page.html,page.py,cli.py,audit.py labels}, docs/source-check.png, another open-source research agent's package (README, install scripts, preview skill), gb369rtl/deep-research and citefact READMEs, the fresh design. Web checks on 2026-12-26: github.com/assafelovic/gpt-researcher, PyPI, npm, GitHub repository search, rdap.org. I could not read other repositories' star counts through the API in this session.
 
 ## 1. Job
 
@@ -116,7 +116,7 @@ A silent clip recorded from the bundled real report, not a mock-up: the report s
 
 Shared file contains the View: report text, the layout, for each claim its passage plus at most 300 characters either side, source title, authors, year, address, fetch time, check results with reasons, counts, tool version. A cap per source keeps it to short extracts.
 
-Never in the shared file: full stored page text, Events (tool inputs, shell commands, file paths), text from local files unless the user ticks it per file, the interview transcript, machine paths, session ids. Local files appear by file name only. `redact.py` runs again at export. The Share screen lists what was left out. No telemetry of any kind, and no update check unless asked (Feynman sends usage data to PostHog by default; we say "none" in the README).
+Never in the shared file: full stored page text, Events (tool inputs, shell commands, file paths), text from local files unless the user ticks it per file, the interview transcript, machine paths, session ids. Local files appear by file name only. `redact.py` runs again at export. The Share screen lists what was left out. No telemetry of any kind, and no update check unless asked (another research agent sends usage data to PostHog by default; we say "none" in the README).
 
 ### Packaging and updates
 
@@ -149,7 +149,7 @@ May say: records what tools showed the agent in Claude Code (tested on 2.1.358);
 
 May not say: verifies claims, stops hallucination, tamper-proof, works with any harness, Codex support, better research than any named tool (no comparison was run), the 39–77% figure except in the careful wording of `03-proof.md` section 9.
 
-Order: (1) five people from the first-user group try the first minute while the owner watches silently; fix what stops them; (2) clean-machine installs on macOS, Linux, Windows; (3) the demand test below; (4) one post per place, written and posted by the owner. Feynman's landing page is a headline, one install command and one picture; gpt-researcher (about 31.3k stars on the date checked) leads with a video and needs four setup steps. Our edge to show is the page itself.
+Order: (1) five people from the first-user group try the first minute while the owner watches silently; fix what stops them; (2) clean-machine installs on macOS, Linux, Windows; (3) the demand test below; (4) one post per place, written and posted by the owner. One comparable project's landing page is a headline, one install command and one picture; gpt-researcher (about 31.3k stars on the date checked) leads with a video and needs four setup steps. Our edge to show is the page itself.
 
 ### One-day demand test (owner's choice)
 
@@ -170,7 +170,7 @@ Gives: `build_view`, `layout.validate`, `render`, `export`, `serve`, `demo`. It 
 - `redact.py`: run at export.
 - `install.py:install`: moved behind `<name> install`.
 - Standard library `http.server`, `webbrowser`, `json`. No web framework, no front-end toolchain.
-- Patterns, not code: gb369rtl/deep-research (passage in the margin, phone sheet, a keyless demo), citefact (`uvx` quick start), Feynman (one install line, `doctor`).
+- Patterns, not code: gb369rtl/deep-research (passage in the margin, phone sheet, a keyless demo), citefact (`uvx` quick start), another research agent (one install line, `doctor`).
 
 ## 6. Failure cases
 

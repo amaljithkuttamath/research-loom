@@ -67,7 +67,7 @@ One limit: code cannot tell that two sources disagree. A model or a person raise
 
 ## Your ten skills
 
-They all stay, under the same names, and you can still swap any of them for your own. A skill says how to do a stage; code decides what counts as evidence. [Where each skill and feature goes](skills-and-features.md), including how this compares with Feynman.
+They all stay, under the same names, and you can still swap any of them for your own. A skill says how to do a stage; code decides what counts as evidence. [Where each skill and feature goes](skills-and-features.md).
 
 ## What a reader can see beside a sentence
 
@@ -94,7 +94,7 @@ Every step ends with something usable, a test it must pass, and a reason to stop
 | 4 | **LangChain, plain Python and MCP** | Small models cannot follow the loop |
 | 5 | **A small app, a demo and a shareable file**; a summary of one paper | Fewer than 3 of 5 new users reach a source in two minutes |
 | 6 | Disagreements side by side; comparison table | Agents choose poor layouts |
-| 7 | **A published test: Loom against a plain agent and Feynman, at equal cost** | Loom is not ahead of the plain agent |
+| 7 | **A published test: Loom against a plain agent and another research agent, at equal cost** | Loom is not ahead of the plain agent |
 | 8 | A reviewer's opinion on whether the source covers the sentence | It is wrong too often |
 | 9 | Retraction warnings; does the study's method fit your question | People cannot agree on fit |
 | 10 | Parallel researchers, literature review, paper against code, checked paper drafts, critique of a paper | Splitting does not beat one loop |

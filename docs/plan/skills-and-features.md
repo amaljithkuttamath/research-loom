@@ -30,9 +30,9 @@ Each keeps its name, can be called on its own, and can be swapped for one of you
 
 One deliberate change: today Loom confirms the question before every search. The plan confirms only for deep runs. A project can set `confirm: always` to keep today's rule.
 
-## Against Feynman's workflows
+## Research workflows, and the step each arrives in
 
-| Feynman | Loom | Step |
+| Workflow | In Loom | Step |
 |---|---|---|
 | Deep research | The research loop; separate researchers when it splits | 2, 10 |
 | Literature review | Literature review, with screening records | 10 |

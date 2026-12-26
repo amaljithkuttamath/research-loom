@@ -103,7 +103,7 @@ What code can and cannot enforce: it refuses to open more branches than the floo
 
 ## 5. Reuse
 
-`skills/*/SKILL.md`, `references/evidence.md`, `node-contract.md` as source text. `project_config.py` for defaults. `Ledger.events` for budgets. `evals/capture-benchmark/run.py` as the runner's start. DeepResearch Bench II (Apache-2.0) and SciCoQA (Apache-2.0, data CC BY 4.0) for tests. Ideas only: Feynman's scale-first rule, direct mode, never ending with nothing; deeper-research's checklist walk of every sub-question.
+`skills/*/SKILL.md`, `references/evidence.md`, `node-contract.md` as source text. `project_config.py` for defaults. `Ledger.events` for budgets. `evals/capture-benchmark/run.py` as the runner's start. DeepResearch Bench II (Apache-2.0) and SciCoQA (Apache-2.0, data CC BY 4.0) for tests. Ideas only: the other research agent's scale-first rule, direct mode, never ending with nothing; deeper-research's checklist walk of every sub-question.
 
 ## 6. Failure cases
 
@@ -126,13 +126,13 @@ What code can and cannot enforce: it refuses to open more branches than the floo
 
 - Unit: engine Checks from fixed views; split rule and floor; answered rules; redirect before stop; `disputed` placement; same loose ends from footnotes and aliases.
 - Scripted model: each kind through `research()` and through `status` with files gives equal records.
-- **The test that could prove the idea wrong.** Arms at equal total cost, at 1× and 2×: (1) bare agent told to continue until budget is spent; (2) Loom continuation loop; (3) Loom split into fresh contexts; (4) Feynman. 1 v 2 asks whether Loom's audit helps; 2 v 3 asks whether splitting helps reports. All arms tuned on separate tasks (tuned baselines erased gaps in A1).
+- **The test that could prove the idea wrong.** Arms at equal total cost, at 1× and 2×: (1) bare agent told to continue until budget is spent; (2) Loom continuation loop; (3) Loom split into fresh contexts; (4) another research agent. 1 v 2 asks whether Loom's audit helps; 2 v 3 asks whether splitting helps reports. All arms tuned on separate tasks (tuned baselines erased gaps in A1).
   - Step 0: 5 tasks, to measure agent cost per report and set budgets. Nothing is concluded from it.
   - Step 1: 40 CC BY tasks from DeepResearch Bench II × 4 arms, fixed benchmark scoring model, each task's source article blocked by address and title. Sees gaps of roughly 9–10 points only (variance borrowed from another benchmark).
   - Step 2, if close: all 129 open tasks, which sees about 5 points.
   - Separately: about 10 own items (retracted paper, preprint against published version, method that does not transfer, real dispute, planted false summary) and a SciCoQA sample, both directions against one.
   - Secondary: Proof's fully-supported share, cost, time, user turns.
-- **Drop rule.** If after step 2 arm 2 is not ahead of arm 1 with an interval clear of zero, and the own items show no difference, the engine is not improving research: ship Proof plus a thin prompt and say reports are better proven, not better. If arm 3 does not beat arm 2, remove splitting from `brief` and keep it only for `paper_vs_code`. If arm 2 trails Feynman, copy the difference before adding anything.
+- **Drop rule.** If after step 2 arm 2 is not ahead of arm 1 with an interval clear of zero, and the own items show no difference, the engine is not improving research: ship Proof plus a thin prompt and say reports are better proven, not better. If arm 3 does not beat arm 2, remove splitting from `brief` and keep it only for `paper_vs_code`. If arm 2 trails another research agent, copy the difference before adding anything.
 - Interview: "start now, I need this quickly" reaches a first search with no user turn.
 
 ## 8. Build slices
@@ -143,7 +143,7 @@ The cross-component order is `build-order.md`. This component's parts, with the 
 2. **`research()` text-action loop** (slice 4). Done when a text-only model function completes a quick brief and searches again after an audit.
 3. **Step 0 of the test** (slice 5).
 4. **Challenge and the disputed gate** (slice 6). Done when a planted false summary is caught in a scripted run.
-5. **Step 1 of the test, arms 1, 2 and 4** (slice 7): the loop as built so far against a bare agent and Feynman. This is where the drop rule first applies.
+5. **Step 1 of the test, arms 1, 2 and 4** (slice 7): the loop as built so far against a bare agent and another research agent. This is where the drop rule first applies.
 6. **Fit and review** (slice 9), each then tested as an added arm on the same tasks.
 7. **Fresh-context branches** with the split rule; then paper and code in both directions, and literature review (slice 10). Done on one real example each plus the SciCoQA sample.
 8. **Arm 3 (split) and step 2 of the test** (slice 10), published with failures.

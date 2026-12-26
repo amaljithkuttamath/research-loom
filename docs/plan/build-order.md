@@ -81,7 +81,7 @@ Three rules for the whole sequence:
 
 | Component | Needs |
 |---|---|
-| Engine [3] | step 0 of the test: 5 tasks, arms 1 (bare agent), 2 (Loom loop), 4 (Feynman); cost and tool calls per report, per sub-question |
+| Engine [3] | step 0 of the test: 5 tasks, arms 1 (bare agent), 2 (Loom loop), 4 (another research agent); cost and tool calls per report, per sub-question |
 | Experience [4, 6a] | the app's first four screens (runs, run in progress, report, check a report), using the page's own renderer; bundled demo, clip, README top; `export` with the left-out list and the privacy test |
 | Records [3, 4] | run listing, `changes`, worktree discovery; verify, prune, delete, scrub, report digest |
 
@@ -117,7 +117,7 @@ Three rules for the whole sequence:
 
 **Pass bar:** the run completes and is published whatever it shows. The design sees gaps of about 9 to 10 points only.
 
-**Stop or rethink:** the engine's drop rule. If arm 2 is not ahead of arm 1 and the own items show no difference, run all 129 tasks (about 5 points) before deciding; if still not ahead, the engine is not improving research: ship Proof plus a thin prompt, say reports are better proven, not better, and skip slices 9 and 10 except paper-against-code. If arm 2 trails Feynman, copy the difference before adding anything.
+**Stop or rethink:** the engine's drop rule. If arm 2 is not ahead of arm 1 and the own items show no difference, run all 129 tasks (about 5 points) before deciding; if still not ahead, the engine is not improving research: ship Proof plus a thin prompt, say reports are better proven, not better, and skip slices 9 and 10 except paper-against-code. If arm 2 trails another research agent, copy the difference before adding anything.
 
 ## Slice 8. Reviewer opinions
 
