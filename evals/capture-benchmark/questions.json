@@ -1,0 +1,12 @@
+{
+  "sleep": "Does blue light from screens in the evening impair sleep in adults?",
+  "rag": "Does retrieval-augmented generation reduce hallucinations in large language models?",
+  "four-day": "What happens to productivity when companies move to a four-day work week?",
+  "fasting": "Is intermittent fasting better than ordinary calorie restriction for weight loss?",
+  "heat-pumps": "How well do air-source heat pumps perform in very cold climates?",
+  "phones": "Do school smartphone bans improve academic results or wellbeing?",
+  "pair-ai": "Do AI coding assistants make experienced software developers faster?",
+  "microplastics": "What is known about the effects of microplastics on human health?",
+  "basic-income": "How do unconditional cash transfers affect employment?",
+  "peer-review": "Can large language models give useful peer review of scientific papers?"
+}
