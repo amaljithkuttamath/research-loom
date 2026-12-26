@@ -1,12 +1,13 @@
 """Compare a finished report with the ledger. String and address checks only; no model."""
-import html
 from pathlib import Path
 import re
-import unicodedata
-from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
+from research_loom.proof.match import Stream, locate
+from research_loom.sources.address import canonical
+from research_loom.sources.html import read as read_html
+from research_loom.sources.load import plain_markdown
 from .record import Ledger
-from .redact import clean_url, redact
+from research_loom.redact import redact
 
 MIN_WORDS = 5
 # label: (short text, what it means). Nothing here claims that a source supports a statement.
@@ -16,7 +17,7 @@ LABELS = {
     'quote_copy': ('Found in a related page', 'These words were on another page that names the source cited here. It may be a copy, or may only refer to it.'),
     'quote_unknown': ('Could not check', 'These words are not in the recorded text, but the agent also used files or tools whose text was not recorded.'),
     'quote_ai': ('Only in an AI summary', 'These words appear only in a summary written by a model, not in page text shown to the agent.'),
-    'quote_missing': ('Quote not found', 'These words are not in any text Loom recorded.'),
+    'quote_missing': ('Not in the record', 'These words are not in any text Loom recorded. That does not show the quote is invented.'),
     'opened': ('Opened', 'The source returned text to the agent. This does not show that it was read or used.'),
     'opened_part': ('Partly shown', 'The agent was shown only part of this source word for word.'),
     'abstract_only': ('Abstract only', 'Only the arXiv abstract page was opened, not the paper itself.'),
@@ -30,7 +31,7 @@ LABELS = {
     'not_recorded': ('No record', 'Loom has no record of this address.'),
 }
 GOOD = {'quote_shown', 'opened'}
-BAD = {'quote_other', 'quote_ai', 'quote_missing', 'blocked', 'failed', 'search_only', 'not_recorded', 'opened_ai'}
+BAD = {'quote_other', 'quote_ai', 'blocked', 'failed', 'search_only', 'not_recorded', 'opened_ai'}
 
 CHECK = re.compile(r'(?i)checking your browser|enable (?:javascript|cookies)|captcha|just a moment|verify (?:that )?you are (?:a )?human')
 LINK = re.compile(r'\[((?:[^\[\]\\]|\\.|\[[^\[\]]{0,200}\]){0,500})\]\(<?(https?://(?:[^\s()<>]|\([^\s()<>]*\))+)>?(?:\s+"[^"]*")?\)')
@@ -40,72 +41,15 @@ QUOTE = re.compile(r'“([^“”]+)”|(?<![\w"])"([^"\s](?:[^"]*[^"\s])?)"(?!\
 REF = re.compile(r'^\s*(?:[-*]\s+)?\[?\^?(\d{1,3})(?:\]:?|[.):])\s+')
 
 
-def canonical(url):
-    """Return (key, variant). One work's arXiv or DOI addresses share a key."""
-    url = clean_url(url.rstrip('.,;:!?*_\'"'))  # the ledger holds cleaned addresses, so compare like with like
-    try:
-        parts = urlsplit(url)
-        port = f':{parts.port}' if parts.port else ''
-    except ValueError:  # malformed, for example a port that is not a number
-        return url, 'page'
-    host = (parts.hostname or '').lower()
-    host = host[4:] if host.startswith('www.') else host
-    path = unquote(parts.path)
-    if host in ('arxiv.org', 'export.arxiv.org'):
-        found = re.match(r'/(abs|pdf|html)/([\w.-]+/\d{7}|\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?/?$', path)
-        if found:
-            return f'arxiv:{found[2]}', found[1]
-    if host == 'pubmed.ncbi.nlm.nih.gov' and re.fullmatch(r'/\d+/?', path):
-        return f'pmid:{path.strip("/")}', 'page'
-    found = re.search(r'/articles/(PMC\d+)', path, re.I) if host in ('pmc.ncbi.nlm.nih.gov', 'ncbi.nlm.nih.gov') else None
-    if found:
-        return f'pmc:{found[1].lower()}', 'page'
-    found = re.search(r'10\.\d{4,9}/[^\s?#]+', path)
-    if found and not host.startswith('api.'):
-        doi = re.sub(r'(?:/(?:full|pdf|abstract|epdf)|\.pdf)?/?$', '', found[0]).lower()
-        return f'doi:{doi}', 'doi' if host in ('doi.org', 'dx.doi.org') else 'page'
-    query = urlencode(sorted((k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
-                             if not re.match(r'utm_|fbclid|gclid|ref$', k)))
-    return f'{host}{port}{path.rstrip("/")}' + (f'?{query}' if query else ''), 'page'
-
-
 def plain(text):
-    """Remove markup and typographic variation, but no words, so an exact match stays exact."""
+    """Page text without markup. Keeps every word, sign and superscript."""
     if re.search(r'(?i)<!doctype html|<html|<body|<p[ >]|<div', text[:5000]):
-        text = re.sub(r'(?is)<(script|style)\b.*?</\1>', ' ', text)
-        text = html.unescape(re.sub(r'(?s)<[^>]+>', ' ', text))
-    text = LINK.sub(lambda m: m[1], text)
-    text = re.sub(r'\[([^\[\]]*)\]\([^)\s]*\)', r'\1', text)
-    text = re.sub(r'\\([\\`*_{}\[\]()#+.!|>~-])', r'\1', text)
-    text = unicodedata.normalize('NFKC', text).translate(
-        {**dict.fromkeys(map(ord, '‘’‛`´'), "'"), **dict.fromkeys(map(ord, '“”„'), '"'),
-         **dict.fromkeys(map(ord, '‐‑‒–—−'), '-'), **dict.fromkeys(map(ord, '\u00ad\u200b\u200c\u200d\ufeff'), None)})
-    text = re.sub(r'\*+|(?<!\w)_+|_+(?!\w)', '', text)
-    return re.sub(r'\s+', ' ', text).strip()
-
-
-def lower(text):
-    return ''.join(c.lower() if len(c.lower()) == 1 else c for c in text)
+        text = read_html(text).text
+    return plain_markdown(text)
 
 
 def words(text):
     return re.findall(r"\w+(?:['-]\w+)*", text)
-
-
-def locate(quote, body):
-    """Return the (start, end) of a quote in plain text, or None. An ellipsis may skip words, in order."""
-    pieces = [p.strip(' .,;:!?"\'') for p in re.split(r'\s*(?:\[?\.\.\.\]?)\s*', lower(quote))]
-    pieces = [p for p in pieces if p]
-    if not pieces or min(len(words(p)) for p in pieces) < (3 if len(pieces) > 1 else MIN_WORDS):
-        return None
-    start, at = None, 0
-    for piece in pieces:
-        found = re.compile(r'(?<!\w)' + re.escape(piece) + r'(?!\w)').search(body, at)
-        if not found or (start is not None and found.start() - at > 600):
-            return None
-        start = found.start() if start is None else start
-        at = found.end()
-    return start, at
 
 
 def blocks(markdown):
@@ -193,7 +137,7 @@ class Record:
         def load(digest):
             if digest not in cache:
                 body = plain(ledger.read(digest))
-                cache[digest] = (body, lower(body), ledger.read(digest).lower())  # links live only in the raw text
+                cache[digest] = (body, Stream(body), ledger.read(digest).lower())  # links live only in the raw text
             return cache[digest]
         # Text may have reached the agent without being recorded, so a missing quote proves nothing.
         self.gaps = any(e['kind'] == 'other' or (e['kind'] in ('file_read', 'fetch') and e['status'] != 'failed'
@@ -209,10 +153,10 @@ class Record:
                 self.searched.setdefault(canonical(link)[0], event)
             for field, verbatim in (('text_sha256', True), ('summary_sha256', False)):
                 if event.get(field):
-                    body, low, raw = load(event[field])
+                    body, stream, raw = load(event[field])
                     if not body:
                         self.missing_text += 1  # deleted, or no longer matches its fingerprint
-                    self.texts.append((event, verbatim and event['fidelity'] != 'ai_summary', body, low))
+                    self.texts.append((event, verbatim and event['fidelity'] != 'ai_summary', body, stream))
                     self.raw.append((event, self.texts[-1][1], raw))
 
     @staticmethod
@@ -256,11 +200,11 @@ class Record:
 
     def quote(self, quote, cited):
         hits, wanted = [], plain(redact(quote)[0])  # stored text is redacted, so compare like with like
-        for event, verbatim, body, low in self.texts:
-            span = locate(wanted, low)
-            if span:
+        for event, verbatim, body, stream in self.texts:
+            hit = locate(wanted, stream)
+            if hit:
                 here = event['kind'] == 'fetch' and canonical(event['locator'])[0] in cited
-                hits.append(((verbatim, here or not cited), event, body, span))
+                hits.append(((verbatim, here or not cited), event, body, (hit.start, hit.end)))
         if not hits:
             return 'quote_unknown' if self.gaps else 'quote_missing', None, None
         # Prefer page text from the cited source, then page text elsewhere, then a summary.

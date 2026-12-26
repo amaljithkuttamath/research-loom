@@ -91,7 +91,8 @@ Errors: `NotAProject`, `SchemaTooNew`, `InvalidRecord` (names the field), `Unkno
   runs/<run_id>/run.json       small head for listing; a cache, rebuilt if missing or stale
   runs/<run_id>/report.md
   capture/events.jsonl         Event; path and v1 format unchanged
-  capture/sources/<sha256>.txt all source text, stored once by content
+  capture/sources/<sha256>.txt what the agent was shown, only after `loom init`
+  texts/<sha256>.txt           text Loom fetched itself; separate, because capture/ existing means consent to record
   legacy/                      untouched copies of migrated files
 ```
 

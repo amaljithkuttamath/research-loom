@@ -17,7 +17,7 @@ try:
 except ImportError:
     create_agent = None
 from loom_capture.adapters import claude_code  # noqa: E402
-from loom_capture.audit import audit  # noqa: E402
+from loom_capture.auditor import audit  # noqa: E402
 from loom_capture.record import Ledger  # noqa: E402
 from test_capture import PAGE, fetched  # noqa: E402
 

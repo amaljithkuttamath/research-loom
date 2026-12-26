@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from loom_capture.adapters import claude_code  # noqa: E402
-from loom_capture.audit import audit, canonical, plain  # noqa: E402
+from loom_capture.auditor import audit, canonical, plain  # noqa: E402
 from loom_capture.redact import clean_url  # noqa: E402
 from loom_capture.record import Ledger, find_ledger  # noqa: E402
 

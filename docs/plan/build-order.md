@@ -11,6 +11,8 @@ Three rules for the whole sequence:
 
 ## Slice 1. The checker stops making false accusations
 
+**Built 2026-12-26.** Results against the bar: `evals/checker/results.md`. Not met: set A located 132 of the 134 asked for, and the PDF pages were hand-marked in part. Brought forward from slice 3: arXiv and Europe PMC copies, because the bar was measured with them. Moved to slice 2: the per-host clock shared between processes, and the pypdf copy inside the plugin.
+
 **Usable result:** `<name> check report.md` on any finished report gives the new states on the existing page. This also repairs the existing prototype: `audit.plain` and `audit.locate` missed 28 of 95 true quotes on HTML pages.
 
 | Component | Needs |

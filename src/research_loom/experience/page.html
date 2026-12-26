@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{{name}} · source check</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5b6170,#a3aab9);
+--zone:light-dark(#f4f5f8,#181b21);--line:light-dark(#d9dce4,#2f343e);--accent:light-dark(#1240e0,#8fa9ff);
+--ok:light-dark(#0b6b45,#63d6a3);--look:light-dark(#8a4b00,#f2b45c);--gap:light-dark(#7a3d96,#d3a3ea);--neutral:light-dark(#5b6170,#a3aab9);--sel:light-dark(#e6ecff,#232c4a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Charter,"Iowan Old Style",Georgia,serif;overflow-x:clip}
+header,.cols,footer{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+header,aside,footer,.bar,.tag,dl{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding-block:clamp(24px,4vw,48px) 20px}
+header p{margin:0;font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+h1{font:650 clamp(26px,3.6vw,38px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 8px;text-wrap:balance}
+#summary{font-size:16px;color:var(--ink);max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button{font:500 15px/1.3 Inter,system-ui,sans-serif;color:inherit;cursor:pointer}
+.bar button,#close{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(24px,4vw,56px);align-items:start;border-top:1px solid var(--line);padding-block:28px 56px}
+#report{max-width:68ch;overflow-wrap:anywhere}
+#report h2{font:650 21px/1.3 Inter,system-ui,sans-serif;margin:30px 0 8px}#report p{margin:0 0 14px}
+#report .item{padding-inline-start:20px;position:relative}#report .item::before{content:"•";position:absolute;inset-inline-start:4px;color:var(--soft)}
+#report blockquote{margin:0 0 14px;padding-inline-start:16px;border-inline-start:3px solid var(--line)}
+#report .row{font-size:15px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}#report .head{font:600 14px Inter,system-ui,sans-serif;border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+#report .reference,#report .note{font-size:14px;color:var(--soft);margin-bottom:8px}
+.s{background:none;color:inherit;border-radius:3px;cursor:pointer;text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding-block:2px}
+.s[data-mark=none]{text-decoration-line:none}
+.solid{text-decoration-style:solid}.dashed{text-decoration-style:dashed}.wavy{text-decoration-style:wavy;text-decoration-thickness:1px!important}.dotted{text-decoration-style:dotted}.double{text-decoration-style:double;text-decoration-thickness:1px!important}
+.s.ok{text-decoration-color:var(--ok)}.s.look{text-decoration-color:var(--look)}.s.gap{text-decoration-color:var(--gap)}.s.neutral{text-decoration-color:var(--neutral)}
+.s:hover,.s[aria-pressed=true]{background:var(--sel)}
+.focus .s.quiet{opacity:.4;text-decoration-color:transparent}
+aside{position:sticky;top:20px;font-size:15px;line-height:1.5;max-height:calc(100vh - 40px);overflow:auto;overflow-wrap:anywhere}
+aside h2{font-size:19px;line-height:1.3;margin:0 0 4px}aside p{margin:0 0 12px}.soft{color:var(--soft)}aside a{color:var(--accent)}
+.e{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.e b.t{display:block}
+.passage{font:16px/1.55 Charter,Georgia,serif;margin:10px 0;padding-inline-start:12px;border-inline-start:3px solid var(--line);color:var(--soft);white-space:pre-line}
+.passage mark{background:var(--sel);color:var(--ink);font-weight:600}
+.ok-t{color:var(--ok)}.look-t{color:var(--look)}.gap-t{color:var(--gap)}
+#close{display:none}
+footer{font-size:15px;border-top:1px solid var(--line);padding-block:28px 48px}footer h2{font-size:19px;margin:0 0 10px}
+footer ul{list-style:none;padding:0;margin:0 0 20px}footer li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}footer a{color:var(--accent)}
+:focus-visible{outline:3px solid light-dark(#ff9d00,#ffc24d);outline-offset:2px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;inset:auto 0 0;top:auto;max-height:62vh;background:var(--bg);border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #0004;padding:20px 16px max(20px,env(safe-area-inset-bottom));display:none;z-index:2}
+aside.open{display:block}#close{display:block;width:100%;margin-top:16px}}
+@media print{.bar,aside{display:none}.cols{display:block}.s::after{content:" [" attr(data-name) "]";font-size:.75em;color:var(--soft)}}
+</style>
+</head>
+<body>
+<header><p>{{name}}</p><h1 id="headline"></h1><p id="summary"></p>
+<div class="bar"><button id="next">Next to look at</button><button id="focus" aria-pressed="false">Show only what needs a look</button><button id="copy">Copy summary</button></div></header>
+<div class="cols"><main id="report"></main><aside id="detail" aria-live="polite" aria-label="Evidence"></aside></div>
+<footer><h2>Sources</h2><ul id="sources"></ul><div id="lines"></div></footer>
+<script>{
+const V=/*DATA*/null
+const $=id=>document.getElementById(id)
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const LINK=/!?\[((?:[^\[\]\\]|\\.|\[[^\[\]]*\])*)\]\(<?https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))+>?(?:\s+"[^"]*")?\)/g
+const clean=t=>t.replace(LINK,'$1').replace(/\*\*|__|`/g,'').replace(/(^|[\s(])[*_](?=\S)|(\S)[*_](?=[\s).,;:]|$)/g,'$1$2').replace(/\s*\n\s*(?:>\s?)?/g,' ')
+const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')
+const link=u=>{if(!/^https?:\/\//.test(u))return el('span',u);const a=el('a',short(u));a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
+const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'
+const marks={};let current=null
+const passage=id=>{const p=V.passages[id],b=el('div',null,'passage');b.append((p.before?'…':'')+p.before,el('mark',p.text),p.after+(p.after?'…':''));return b}
+const from=id=>{const p=V.passages[id],s=V.sources[p.source],e=el('p',null,'soft');e.append(s.title?s.title+' · ':'',link(s.address),p.label?' · '+p.label:'');return e}
+
+function select(n,scroll){
+  const c=V.claims[n-1],l=label(c),box=$('detail');current=n
+  for(const k in marks)marks[k].setAttribute('aria-pressed',k==n)
+  box.replaceChildren(el('h2',l.name,l.tone+'-t'),el('p',l.meaning,'soft'))
+  for(const r of c.evidence){
+    const e=el('div',null,'e')
+    if(r.quote){
+      e.append(el('b','“'+r.quote+'”','t'))
+      const said=V.labels[r.state].name+(r.where?' '+r.where:'')+(r.reason?': '+r.reason:'')
+      e.append(el('p',said,V.labels[r.state].tone+'-t'))
+      if(r.notes.includes('negation_in_gap'))e.append(el('p','The words left out of this quote include “not” or similar.','look-t'))
+      if(r.notes.includes('also_elsewhere'))e.append(el('p','The same words are in another source this report cites.'))
+      if(r.passage){if(r.state==='wording_differs')e.append(el('p','Closest passage in the source:'));e.append(passage(r.passage),from(r.passage))}
+      if(r.address&&(!r.passage||r.state==='other_source')){const p=el('p','Cited: ','soft');p.append(link(r.address));e.append(p)}
+    }else{const p=el('p','Cited: ');p.append(link(r.address));e.append(p)}
+    box.append(e)
+  }
+  if(c.nearest){const e=el('div',null,'e');e.append(el('b','Closest passage by shared words','t'),el('p','Loom picked this. Nobody has reviewed it.','soft'),passage(c.nearest),from(c.nearest));box.append(e)}
+  for(const i of c.from){const b=el('button','Drawn from: '+clean(V.claims[i-1].text).slice(0,90));b.onclick=()=>select(i,true);box.append(b)}
+  const x=el('button','Close');x.id='close';x.onclick=()=>{box.classList.remove('open');marks[n].focus()};box.append(x);box.classList.add('open');box.scrollTop=0
+  if(scroll)marks[n].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+}
+
+$('headline').textContent=V.headline;$('summary').textContent=V.summary
+let k=0
+for(const b of V.blocks){
+  const n=el({heading:'h2',quote:'blockquote'}[b.type]||'p',null,b.type);let at=b.start
+  while(k<V.claims.length&&V.claims[k].span.start<b.end){
+    const c=V.claims[k++],l=label(c);if(c.span.start<at)continue
+    n.append(clean(V.markdown.slice(at,c.span.start)))
+    const s=el('span',clean(V.markdown.slice(c.span.start,c.span.end)),'s '+l.mark+' '+l.tone+(needs(c)?'':' quiet'))
+    s.dataset.mark=l.mark;s.dataset.name=l.name;s.tabIndex=0;s.setAttribute('role','button');s.setAttribute('aria-pressed','false');s.setAttribute('aria-label',s.textContent+' — '+l.name);s.title=l.name
+    s.onclick=()=>select(c.n);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(c.n)}}
+    marks[c.n]=s;n.append(s);at=c.span.end
+  }
+  n.append(clean(V.markdown.slice(at,b.end)).replace(/^\[\^([^\]]+)\]:/,'$1.'))
+  $('report').append(n)
+}
+for(const s of Object.values(V.sources)){
+  const li=el('li');if(s.title)li.append(el('b',s.title),el('br'));li.append(link(s.address),el('br'))
+  const own=s.origin==='loom_fetch'?(s.route==='same_work'?'Another copy of a cited work. ':''):"The agent's own copy. "
+  li.append(el('span',own+(!s.read?'Not read: '+s.reason+(s.detail?' ('+s.detail+')':''):s.complete?'Full text read'+(s.pages?', '+s.pages+' page'+(s.pages>1?'s':''):''):'Partly read: '+s.reason),'soft'));$('sources').append(li)
+}
+if(!Object.keys(V.sources).length)$('sources').append(el('li','This report cites no web addresses.'))
+for(const t of V.header_lines)$('lines').append(el('p',t,'soft'))
+const step=()=>{const list=V.claims.filter(c=>needs(c)&&marks[c.n]);const c=list.find(c=>c.n>(current||0))||list[0];if(c)select(c.n,true)}
+$('next').onclick=step;if(!V.claims.some(needs)){$('next').hidden=true;$('focus').hidden=true}
+document.addEventListener('keydown',e=>{if(e.key==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)step();if(e.key==='Escape'&&$('close')&&current)$('close').click()})
+$('focus').onclick=e=>{const on=document.body.classList.toggle('focus');e.target.setAttribute('aria-pressed',on)}
+$('copy').onclick=async e=>{const text=V.headline+'. '+V.summary+'\n'+V.header_lines.join('\n');let ok=false
+  try{await navigator.clipboard.writeText(text);ok=true}catch{const t=el('textarea',text);document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}
+  e.target.textContent=ok?'Copied':'Could not copy';setTimeout(()=>e.target.textContent='Copy summary',1800)}
+const first=V.claims.find(c=>c.state!=='no_evidence'&&needs(c))||V.claims[0]
+if(first&&matchMedia('(min-width:861px)').matches)select(first.n)
+if(!first)$('detail').append(el('h2','Nothing to check'),el('p','This report has no sentences Loom could read.'))
+}</script>
+<noscript>{{plain}}</noscript>
+</body>
+</html>

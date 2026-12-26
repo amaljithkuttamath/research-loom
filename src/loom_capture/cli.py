@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from .audit import audit
+from .auditor import audit
 from .record import Ledger
 
 
@@ -29,7 +29,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog='loom', description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     for name, text in (('init', 'start recording in this project'), ('audit', 'check a markdown report'),
-                       ('purge', 'delete recorded page text and events')):
+                       ('purge', 'delete recorded page text, events and stored checks')):
         command = commands.add_parser(name, help=text)
         command.add_argument('--project', type=Path, default=Path('.'))
         if name == 'audit':
@@ -42,9 +42,12 @@ def main(argv=None):
     if args.command == 'init':
         print(f'Recording into {ledger.create().root}')
     elif args.command == 'purge':
-        files = [p for p in [ledger.events_path, *ledger.sources.glob('*.txt')] if p.exists()]
+        runs = ledger.root.parent / 'runs'
+        files = [p for p in [ledger.events_path, *ledger.sources.glob('*.txt'), *(ledger.root.parent / 'texts').glob('*.txt'), *runs.glob('r-*/records.jsonl')] if p.exists()]
         for path in files:
             path.unlink()
+            if path.parent.parent == runs and not any(path.parent.iterdir()):
+                path.parent.rmdir()
         print(f'Deleted {len(files)} files')
     else:
         result = audit(args.report.read_text(encoding='utf-8'), args.project, args.session)

@@ -141,6 +141,33 @@ Paper synthesis records each method, reported validation, relevance to the focus
 
 [Paper data contract](skills/research-loom/references/paper-data.md)
 
+## Check a report's quotes (early)
+
+`rloom check` opens every source a markdown report cites and looks for each quoted passage. No model takes part.
+
+```sh
+pip install git+https://github.com/amaljithkuttamath/research-loom
+rloom check report.md -o check.html
+```
+
+```python
+from research_loom import check
+
+report = check(open("report.md").read())
+report.save("check.html")
+```
+
+Every sentence gets one plain label: quote located, wording differs (with the closest passage), in a different source, not located in the text retrieved, could not check (with the reason), cites a source but not which words, or no evidence given.
+
+- **It reads** web pages, PDFs page by page, and open copies of papers on arXiv and Europe PMC.
+- **It is strict about numbers.** "5 g" is not located in "1.5 g", nor "106" in "10⁶".
+- **It does not judge** whether a passage supports the sentence. "Located" means the words are there.
+- **It is careful about absence.** If any part of a source could not be read, a missing quote is "could not check".
+- **It asks politely:** one request a second per site, robots.txt respected, public addresses only.
+- **It stores** the text it fetched in `.research-loom/`, which Git ignores, only if the project already has that folder or you pass `--project`. `--offline` checks again from stored text.
+
+How it was tested, including a target it missed: [results](evals/checker/results.md).
+
 ## Check what the agent opened (prototype)
 
 Loom can record which sources an agent opens, then compare a finished report with that record. The agent is not asked to log anything.

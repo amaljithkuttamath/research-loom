@@ -1,0 +1,67 @@
+"""rloom: check a report against the sources it cites."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from . import __version__, ops
+from .errors import LoomError
+
+ORDER = ('not_located', 'other_source', 'wording_differs', 'conclusion_unresolved', 'could_not_check', 'source_only', 'no_evidence')
+
+
+def show(view, everything=False, out=sys.stdout):
+    print(view['headline'], file=out)
+    if view['summary']:
+        print(view['summary'], file=out)
+    for state in ORDER:
+        claims = [c for c in view['claims'] if c['state'] == state]
+        if not claims:
+            continue
+        print(f"\n{view['labels'][state]['name']} ({len(claims)})", file=out)
+        for claim in claims if everything else claims[:8]:
+            row = next((r for r in claim['evidence'] if r['state'] == state), None)
+            text = ' '.join((f'"{row["quote"]}"' if row else claim['text']).split())
+            print(f'  {claim["n"]:>3}. {text[:150]}{"…" if len(text) > 150 else ""}', file=out)
+            if row and row['passage'] and state != 'located':
+                near = ' '.join(view['passages'][row['passage']]['text'].split())
+                print(f'       source: "{near[:150]}{"…" if len(near) > 150 else ""}"', file=out)
+            if claim['reason']:
+                print(f"       {claim['reason']}", file=out)
+        if len(claims) > 8 and not everything:
+            print(f'       and {len(claims) - 8} more (--all shows them)', file=out)
+    print(f"\n{view['header_lines'][0]}", file=out)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog='rloom', description=__doc__)
+    parser.add_argument('--version', action='version', version=__version__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    command = commands.add_parser('check', help='open every cited source and look for each quoted passage')
+    command.add_argument('report', help='a markdown file, or - to read standard input')
+    command.add_argument('-o', '--output', type=Path, help='write a page you can open or share')
+    command.add_argument('--project', type=Path, help='keep results in this folder')
+    command.add_argument('--offline', action='store_true', help='use only text stored by earlier checks')
+    command.add_argument('--json', action='store_true', help='print data instead of text')
+    command.add_argument('--all', action='store_true', help='list every sentence that needs a look')
+    args = parser.parse_args(argv)
+    text = sys.stdin.read() if args.report == '-' else Path(args.report).read_text(encoding='utf-8-sig')
+    report = ops.check(text, args.project, offline=args.offline, name=Path(args.report).name if args.report != '-' else 'Report')
+    if args.output:
+        report.save(args.output)
+    print(json.dumps(report.data, indent=2, ensure_ascii=False)) if args.json else show(report.data, args.all)
+    if args.output:
+        print(f'Wrote {args.output}', file=sys.stderr)
+    return 1 if report.data['loose_ends'] else 0
+
+
+def run():
+    try:
+        sys.exit(main())
+    except (LoomError, OSError, UnicodeError) as error:
+        print(f'rloom: {error}', file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == '__main__':
+    run()

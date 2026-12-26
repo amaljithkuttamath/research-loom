@@ -1,13 +1,12 @@
 """Append-only record of tool results. Standard library only; no agent involvement."""
 import datetime
-import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import uuid
 
-from .redact import clean_url, redact
+from research_loom.records import log, texts
+from research_loom.redact import clean_url, redact
 
 FOLDER = '.research-loom'
 KINDS = {'fetch', 'search', 'file_read', 'other'}
@@ -59,17 +58,6 @@ class Ledger:
         except (OSError, ValueError):
             return {}
 
-    def _store(self, text):
-        digest = hashlib.sha256(text.encode('utf-8', 'replace')).hexdigest()
-        path = self.sources / f'{digest}.txt'
-        if not path.exists():
-            temporary = self.sources / f'.{uuid.uuid4().hex}'
-            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, 'w', encoding='utf-8', errors='replace', newline='') as stream:
-                stream.write(text)
-            os.replace(temporary, path)
-        return digest
-
     def add(self, *, harness, tool, kind, locator='', status='unknown', fidelity='none', http_code=None,
             text='', summary='', links=(), source_chars=None, session_id=None, agent_id=None, call_id=None):
         """Record one tool result. `text` is source text, `summary` is model-written."""
@@ -86,47 +74,20 @@ class Ledger:
             'at': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='milliseconds'),
             'harness': harness, 'tool': tool, 'kind': kind, 'locator': locator, 'status': status,
             'http_code': http_code, 'fidelity': fidelity, 'shown_chars': len(text), 'source_chars': source_chars,
-            'text_sha256': self._store(text) if text.strip() else None,
-            'summary_sha256': self._store(summary) if summary.strip() else None,
+            'text_sha256': texts.put(self.sources, text) if text.strip() else None,
+            'summary_sha256': texts.put(self.sources, summary) if summary.strip() else None,
             'links': [clean_url(u) for u in links], 'redactions': a + b,
             'session_id': session_id, 'agent_id': agent_id, 'call_id': call_id,
         }
-        line = (json.dumps(event, ensure_ascii=False) + '\n').encode('utf-8', 'replace')
-        fd = os.open(self.events_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        try:
-            try:  # parallel subagents can log at the same time
-                import fcntl
-                fcntl.flock(fd, fcntl.LOCK_EX)
-            except ImportError:
-                pass
-            os.write(fd, line)
-        finally:
-            os.close(fd)
-        return event
+        return log.append(self.events_path, event)
 
     def events(self, session=None):
         """Return (events, number of unreadable lines)."""
-        found, bad = [], 0
-        if self.events_path.exists():
-            for line in self.events_path.read_text(encoding='utf-8').split('\n'):
-                if not line:
-                    continue
-                try:
-                    event = json.loads(line)
-                    event['locator'], event['kind'], event['status']
-                except (ValueError, KeyError, TypeError):
-                    bad += 1
-                    continue
-                if session is None or event.get('session_id') == session:
-                    found.append(event)
-        return found, bad
+        records, bad = log.read(self.events_path)
+        found = [e for e in records if {'locator', 'kind', 'status'} <= e.keys()]
+        bad += len(records) - len(found)
+        return [e for e in found if session is None or e.get('session_id') == session], bad
 
     def read(self, digest):
         """Return stored text only if it still matches its fingerprint."""
-        if not digest or not re.fullmatch(r'[0-9a-f]{64}', digest):
-            return ''
-        try:
-            data = (self.sources / f'{digest}.txt').read_bytes()
-        except OSError:
-            return ''
-        return data.decode('utf-8', 'replace') if hashlib.sha256(data).hexdigest() == digest else ''
+        return texts.get(self.sources, digest)

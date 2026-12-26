@@ -10,7 +10,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'src'))
-from loom_capture.audit import audit, canonical  # noqa: E402
+from loom_capture.auditor import audit, canonical  # noqa: E402
 
 NEVER = ('search_only', 'not_recorded')
 
