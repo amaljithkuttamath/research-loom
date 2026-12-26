@@ -92,10 +92,10 @@ function select(n,scroll){
     box.append(e)
   }
   if(c.opinion){
-    const o=c.opinion,e=el('div',null,'e op');e.append(el('b',o.concern?'The AI reader questions this':o.detail?'The AI reader notes a detail':'The AI reader raised no concern','t'),el('p',o.concern||o.detail||'It compared the sentence with the passage above.'));const named=o.points.filter(p=>p.status==='naming');if(named.length)e.append(el('p','Not judged, because it only names the source: '+named.map(p=>'“'+p.claim_words+'”').join(', '),'soft'))
+    const o=c.opinion,e=el('div',null,'e op');e.append(el('b',o.concern?'The AI reader questions this':o.detail?'The AI reader notes a detail':'The AI reader raised no concern','t'),el('p',o.concern||o.detail||'It compared the sentence with the passage.'));const named=o.points.filter(p=>p.status==='naming');if(named.length)e.append(el('p','Not judged, because it only names the source: '+named.map(p=>'“'+p.claim_words+'”').join(', '),'soft'))
     for(const p of o.concern||o.detail?o.points.filter(p=>p.status!=='covered'&&p.status!=='naming'):[]){e.append(el('p',(p.status==='contradicted'?'Conflicts: ':'Not in the quoted passage: ')+'“'+p.claim_words+'”'+(p.passage_words&&p.status==='contradicted'?' / “'+p.passage_words+'”':'')))}
     for(const m of o.concern||o.detail?o.notes:[])e.append(el('p',m))
-    e.append(el('p','An opinion, and it can be wrong. No person has measured how often.','soft'));box.append(e)
+    e.append(el('p','An opinion, and it can be wrong. No person has measured how often.','soft'));if(o.concern)box.children[1].after(e);else box.append(e)
   }
   for(const m of c.marks||[])box.append(el('p',m,'look-t'))
   if(c.nearest){const e=el('div',null,'e');e.append(el('b','Closest passage by shared words','t'),el('p','Loom picked this. Nobody has reviewed it.','soft'),passage(c.nearest),from(c.nearest));box.append(e)}

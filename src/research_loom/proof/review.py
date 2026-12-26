@@ -13,7 +13,7 @@ from .match import locate
 
 VERSION = 1
 CONCERNS = {  # value: words shown to a reader; these are questioned on the page
-    'contradicted': 'The passage seems to say something else than the sentence.',
+    'contradicted': 'The passage seems to conflict with the sentence.',
     'not_covered': 'The passage does not seem to back this sentence.',
 }
 DETAIL = 'The quote does not show every detail of this sentence. The rest may stand elsewhere in the source.'
