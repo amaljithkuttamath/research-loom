@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 !evals/evidence/**/.research-loom/
 !evals/evidence/**/.research-loom/**
+build/
+*.egg-info/

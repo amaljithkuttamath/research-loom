@@ -1,0 +1,31 @@
+{
+  "description": "Records which sources the agent opened, only in projects where you ran `loom init`.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "WebFetch|WebSearch|Read|Grep|Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/src/loom_capture/adapters/claude_code.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "WebFetch|WebSearch|Read|Grep|Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/src/loom_capture/adapters/claude_code.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

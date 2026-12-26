@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{{name}} source check</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131c,#eef1fb);--soft:light-dark(#525a6e,#a9b2cb);
+--strip:light-dark(#1240e0,#1a3fc4);--zone:light-dark(#eef2ff,#141a2c);--line:light-dark(#cdd6f2,#2c3654);
+--good:light-dark(#0b6b45,#63d6a3);--goodbg:light-dark(#dcf5e9,#10372a);--warn:light-dark(#7a5200,#f2c25c);--warnbg:light-dark(#fff0cc,#3c2e0c);
+--bad:light-dark(#b3122b,#ff94a2);--badbg:light-dark(#ffe1e5,#46141e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+header{background:var(--strip);color:#fff;padding-block:clamp(24px,4vw,44px)}
+header p{margin:0;overflow-wrap:anywhere}
+h1{font:600 clamp(32px,5vw,52px)/1.05 "Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:10px 0 24px;max-width:18em;text-wrap:balance}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;padding:0;margin:0;list-style:none}
+#tiles button{width:100%;height:100%;min-height:72px;text-align:start;padding:10px 12px;border:0;border-radius:6px;font:inherit;font-size:14px;line-height:1.35;cursor:pointer}
+#tiles b{display:block}#tiles span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.good{background:var(--goodbg);color:var(--good)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+main .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:clamp(24px,4vw,56px);padding-block:32px 56px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.bar button,#close,.also{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--strip);border-color:var(--strip);color:#fff}
+#report{max-width:68ch;overflow-wrap:anywhere}
+#report h2{font:600 22px/1.25 "Space Grotesk",Inter,system-ui,sans-serif;margin:28px 0 8px}
+#report p{margin:0 0 14px}#report .item{padding-inline-start:20px;position:relative}
+#report .item::before{content:"";position:absolute;inset-inline-start:4px;top:.68em;width:6px;height:6px;background:var(--soft)}
+#report blockquote{margin:0 0 14px;padding:12px 16px;background:var(--zone)}#report .reference,#report .row{font-size:14px}
+mark{border-radius:3px;padding:1px 3px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-decoration:underline;text-underline-offset:3px}
+mark.warn{text-decoration-style:dashed}mark.bad{text-decoration-style:wavy}
+mark[aria-pressed=true]{outline:2px solid currentColor}
+.focus #report [data-ok]{opacity:.45}
+aside{position:sticky;top:20px;background:var(--zone);border-radius:8px;padding:20px;max-height:calc(100vh - 40px);overflow:auto;overflow-wrap:anywhere}
+aside h2{font:600 22px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;margin:0 0 8px}
+aside p{margin:0 0 12px}aside a{color:inherit}.tag{display:inline-block;padding:3px 10px;border-radius:4px;font-weight:600;margin-bottom:10px}
+.passage{background:var(--bg);padding:14px;border-radius:6px;font-size:15px}.passage b{background:var(--goodbg);color:var(--good)}.passage.ai b{background:var(--badbg);color:var(--bad)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:0}dt{color:var(--soft)}dd{margin:0}
+#close{display:none}#close,.also{margin-top:14px}.also{display:block;width:100%;text-align:start}
+footer{background:var(--zone);padding-block:24px 40px;font-size:15px}footer p{max-width:75ch;margin:0 0 10px}
+:focus-visible{outline:3px solid light-dark(#ff9d00,#ffc24d);outline-offset:2px}
+@media(max-width:860px){main .in{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;inset:auto 0 0;top:auto;max-height:62vh;border-radius:12px 12px 0 0;box-shadow:0 -6px 30px #0005;padding-bottom:max(20px,env(safe-area-inset-bottom));display:none;z-index:2}
+aside.open{display:block}#close{display:block;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="in"><p>{{name}}</p><h1 id="headline"></h1><ul id="tiles" aria-label="Cited sources"></ul></div></header>
+<main><div class="in">
+<section><div class="bar"><button id="focus" aria-pressed="false">Show problems only</button><button id="copy">Copy summary</button></div><article id="report"></article></section>
+<aside id="detail" aria-live="polite"></aside>
+</div></main>
+<footer><div class="in" id="limits"></div></footer>
+<script>{
+const D=/*DATA*/null
+const $=id=>document.getElementById(id)
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+const clean=t=>t.replace(/\*\*|`/g,'').replace(/\s*\n\s*/g,' ')
+const short=u=>u.replace(/^https?:\/\/(www\.)?/,'')
+const num=n=>n.toLocaleString()
+const plural=(n,one)=>num(n)+' '+one+(n===1?'':'s')
+const FIDELITY={converted:'Page text, converted by the tool',partial:'First part word for word, the rest summarised by a model',ai_summary:'Written by a model',tool_output:'As returned by the tool',unreadable:'Not readable as text',none:'No text recorded'}
+const label=i=>D.labels[i.label]
+const order={bad:0,warn:1,good:2},group={}
+
+function select(id,scroll){
+  const i=D.items[id],l=label(i),box=$('detail'),e=i.event
+  document.querySelectorAll('[data-id]').forEach(n=>n.setAttribute('aria-pressed',n.dataset.id==id))
+  box.replaceChildren(el('span',l.name,'tag '+l.tone),el('p',l.meaning))
+  if(i.note)box.append(el('p',i.note))
+  if(i.passage){
+    const p=el('p',null,'passage'+(i.label==='quote_ai'?' ai':''))
+    p.append('…'+i.passage.before,el('b',i.passage.match),i.passage.after+'…');box.append(p)
+  }
+  const url=i.url||(e&&/^https?:/.test(e.locator)?e.locator:'')
+  if(/^https?:\/\//.test(url)){const p=el('p'),a=el('a',short(url));a.href=url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);box.append(p)}
+  if(e){
+    const d=el('dl'),row=(k,v)=>{if(v)d.append(el('dt',k),el('dd',v))}
+    row(e.kind==='search'?'Search':'Recorded',e.kind==='search'?e.locator:'')
+    row('Tool',e.tool+' in '+e.harness);row('Time',new Date(e.at).toLocaleString());row('Response',e.http_code&&'HTTP '+e.http_code)
+    if(e.kind!=='search')row('Text',FIDELITY[e.fidelity])
+    row('Shown',e.shown_chars&&num(e.shown_chars)+(e.source_chars?' of '+num(e.source_chars):'')+' characters')
+    row('Fingerprint',(e.text_sha256||'').slice(0,16));box.append(d)
+  }
+  for(const x of group[id]||[])if(x!==i){const b=el('button',(x.kind==='quote'?'Quote here: ':'Source here: ')+label(x).name,'also');b.onclick=()=>select(x.id);box.append(b)}
+  const c=el('button','Close');c.id='close';c.onclick=()=>box.classList.remove('open');box.append(c);box.classList.add('open')
+  if(scroll){const m=(group[id]||[]).map(x=>document.querySelector('#report [data-id="'+x.id+'"]')).find(Boolean);if(m)m.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+}
+
+$('headline').textContent=D.headline
+const seen=new Set(),sources=[]
+for(const i of D.items)if(i.kind==='source'&&!seen.has(i.url)){seen.add(i.url);sources.push(i)}
+sources.sort((a,b)=>order[label(a).tone]-order[label(b).tone])
+for(const i of sources){const li=el('li'),b=el('button',null,label(i).tone);b.append(el('b',label(i).name),el('span',short(i.url)));b.title=i.url;b.dataset.id=i.id;b.onclick=()=>select(i.id,true);li.append(b);$('tiles').append(li)}
+
+for(const b of D.blocks){
+  const n=el({heading:'h2',quote:'blockquote'}[b.type]||'p',null,b.type)
+  let bad=false
+  for(const s of b.segments){
+    if(s.item==null){n.append(clean(s.text));continue}
+    const i=D.items[s.item],all=[i,...(s.also||[]).map(n=>D.items[n])],worst=all.reduce((a,b)=>order[label(b).tone]<order[label(a).tone]?b:a)
+    const m=el('mark',clean(s.text),label(worst).tone)
+    for(const x of all)group[x.id]=all
+    bad=bad||label(worst).tone!=='good'
+    m.dataset.id=i.id;m.tabIndex=0;m.setAttribute('role','button');m.setAttribute('aria-pressed','false');m.title=label(worst).name
+    m.onclick=()=>select(worst.id);m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(worst.id)}}
+    n.append(m)
+  }
+  if(!bad)n.dataset.ok=''
+  $('report').append(n)
+}
+$('focus').onclick=e=>{const on=document.body.classList.toggle('focus');e.target.setAttribute('aria-pressed',on)}
+$('copy').onclick=async e=>{
+  const text=D.headline+'\n'+Object.entries(D.counts).map(([k,n])=>D.labels[k].name+': '+n).join('\n')+'\nNot checked: '+plural(D.unchecked.sentences,'other sentence')
+  let ok=false
+  try{await navigator.clipboard.writeText(text);ok=true}catch{const t=el('textarea',text);document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}
+  e.target.textContent=ok?'Copied':'Could not copy';setTimeout(()=>e.target.textContent='Copy summary',1800)
+}
+const c=D.coverage,limits=['Loom compares exact words and addresses. It does not judge whether a source supports a claim, or whether the agent read what it opened.',
+ 'Not checked: '+plural(D.unchecked.sentences,'other sentence')+' and '+plural(D.unchecked.short_quotes,'short quote')+'.']
+if(!c.events)limits.push('Nothing was recorded for this project, so “No record” says nothing about the agent.')
+if(c.other_tools.length)limits.push('These tools were used but not recorded in detail, so a source or quote could have come through them: '+c.other_tools.join(', ')+'.')
+if(c.files_not_stored)limits.push(plural(c.files_not_stored,'local file')+' read without storing the text, so quotes from local files are not matched.')
+if(c.missing_texts||c.bad_lines)limits.push('Part of the record is missing or was changed after it was saved.')
+for(const t of limits)$('limits').append(el('p',t))
+const first=sources[0]||D.items[0]
+if(first&&matchMedia('(min-width:861px)').matches)select(first.id)
+else if(!first)$('detail').append(el('h2','Nothing to check'),el('p','This report has no links and no quotes of five words or more.'))
+}</script>
+</body>
+</html>

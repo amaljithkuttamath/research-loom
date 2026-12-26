@@ -141,12 +141,55 @@ Paper synthesis records each method, reported validation, relevance to the focus
 
 [Paper data contract](skills/research-loom/references/paper-data.md)
 
+## Check what the agent opened (prototype)
+
+Loom can record which sources an agent opens, then compare a finished report with that record. The agent is not asked to log anything.
+
+![A report whose headline reads: 7 of 9 cited links were never opened](docs/source-check.png)
+
+**Claude Code:** install the plugin, then start recording in a project. The plugin's hook does the rest.
+
+```sh
+pip install git+https://github.com/amaljithkuttamath/research-loom
+loom init
+```
+
+**LangChain:** add the middleware. No shell is needed.
+
+```python
+from langchain.agents import create_agent
+from loom_capture.adapters.langchain import LoomCapture
+
+agent = create_agent(model, tools, middleware=[LoomCapture("my-project")])
+```
+
+**Any other Python agent:** call `Ledger("my-project").create().add(...)` where your tools return.
+
+Then check a markdown report:
+
+```sh
+loom audit report.md --html check.html
+```
+
+The page is one offline file. It contains your report and short matching passages, so read it before you share it.
+
+| It can show | It cannot show |
+|---|---|
+| A cited address was never opened, or failed to load | That the agent read or understood a source |
+| Quoted words were not in the text shown to the agent | That a source supports a claim |
+| Quoted words came from an AI summary, not the page | Anything about paraphrased sentences, which it counts as not checked |
+
+**What is stored:** page text from web fetches, in `.research-loom/capture/`, which Git ignores. For local files, shell commands and MCP tools it stores the file path, requested web address or tool name, not the contents. Common secret formats are removed first, but this is best effort. To store the text of chosen files, put `{"store_files": ["papers/*"]}` in `.research-loom/capture/settings.json`. Delete everything recorded with `loom purge`.
+
+**Limits:** the record is not tamper-proof; an agent with file access could change it. Tested with Claude Code 2.1.358 and LangChain 1.7. Codex is untested, and its documentation says hooks do not cover its hosted web search.
+
 ## Evaluation and release
 
 Invoke `research-loom-eval` before shipping changes. It combines deterministic tests, actual behavioral/artifact checks, source audits and an honest release decision. Keep fixtures and failed runs; compare baseline/previous-version runs without confusing single-run observations with reliability estimates.
 
 ```sh
 python3 -m unittest discover -s skills/research-loom/evals -p 'test_*.py' -v
+python3 -m unittest discover -s tests -v
 python3 skills/research-loom/scripts/research_data.py validate --project /path/to/project
 claude plugin validate --strict .
 ```
