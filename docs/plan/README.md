@@ -65,6 +65,10 @@ One limit: code cannot tell that two sources disagree. A model or a person raise
 
 *Mockup, not a working app. The sources and passages are from a real test report, shortened. The loose ends are examples.*
 
+## Your ten skills
+
+They all stay, under the same names, and you can still swap any of them for your own. A skill says how to do a stage; code decides what counts as evidence. [Where each skill and feature goes](skills-and-features.md), including how this compares with Feynman.
+
 ## What a reader can see beside a sentence
 
 | Label | Meaning |
@@ -85,17 +89,19 @@ Every step ends with something usable, a test it must pass, and a reason to stop
 | Step | What you can use | What would change the plan |
 |---|---|---|
 | 1 | A checker that stops wrongly accusing real quotes | An altered quote still gets through |
-| 2 | **Real research in Claude Code, with its page** | Fewer than 40% of key sentences carry evidence |
+| 2 | **Real research in Claude Code, with its page.** All ten skills still work and can be swapped | Fewer than 40% of key sentences carry evidence |
 | 3 | Quotes found inside linked PDFs; the agent is asked to fix gaps | More than a quarter of real quotes cannot be located or checked |
 | 4 | **LangChain, plain Python and MCP** | Small models cannot follow the loop |
-| 5 | **A small app, a demo and a shareable file** | Fewer than 3 of 5 new users reach a source in two minutes |
+| 5 | **A small app, a demo and a shareable file**; a summary of one paper | Fewer than 3 of 5 new users reach a source in two minutes |
 | 6 | Disagreements side by side; comparison table | Agents choose poor layouts |
 | 7 | **A published test: Loom against a plain agent and Feynman, at equal cost** | Loom is not ahead of the plain agent |
 | 8 | A reviewer's opinion on whether the source covers the sentence | It is wrong too often |
 | 9 | Retraction warnings; does the study's method fit your question | People cannot agree on fit |
-| 10 | Parallel researchers, literature review, paper against code | Splitting does not beat one loop |
+| 10 | Parallel researchers, literature review, paper against code, checked paper drafts, critique of a paper | Splitting does not beat one loop |
 | 11 | Codex, and old Loom projects | A harness fails the shared test |
 | 12 | The rest of the app, packaging, launch | |
+| 13 | Replication plans and training recipes, nothing run | No better than a plain agent's plan |
+| 14 | Running experiments, with your approval and a spending cap | Step 13 did not pass |
 
 A small public trial could follow step 5. A claim about better research has to wait for step 7, and "works with any harness" for step 11.
 
@@ -125,9 +131,11 @@ The full list, with the step that tests each guess, is in [decisions.md](decisio
 | 5. Sending a contact email to paper services | Off unless someone turns it on |
 | 6. Running claimcite, an outside tool, in a sandbox to compare it | Yes |
 | 7. Spending limit for the step 7 test | Decide after step 5 measures the cost |
+| 8. Replication and experiments | In scope, after launch |
+| 9. Confirming the question before searching | Only for deep runs, with a setting to always confirm |
 
-Only 1 and 2 matter before step 2. Defaults taken without asking are listed at the end of section 4 in [decisions.md](decisions.md).
+Only 1, 2 and 9 matter before step 2. Defaults taken without asking are listed at the end of section 4 in [decisions.md](decisions.md).
 
 ## The detail
 
-[Shared records and states](records.md) · [Decisions and conflicts settled](decisions.md) · [Build order](build-order.md) · [Evidence](evidence/)
+[Skills and features](skills-and-features.md) · [Shared records and states](records.md) · [Decisions and conflicts settled](decisions.md) · [Build order](build-order.md) · [Evidence](evidence/)

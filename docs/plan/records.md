@@ -28,9 +28,10 @@ Every stored line carries the envelope `v, t, id, rev, at, by, writer` (`04-reco
 Fields marked (code) are set by code even on a record a model proposed.
 
 ### Run (written by the engine)
-`id, question, kind, depth, budget, split, split_reason, stage, stages, sub_questions, assumptions, answers, confirmed, partial, implicit, harness, sessions, paths, web_search, capture, reviewer, started, ended`
+`id, goal_id, question, kind, depth, budget, split, split_reason, stage, stages, sub_questions, assumptions, answers, confirmed, partial, implicit, harness, sessions, paths, web_search, capture, reviewer, started, ended`
 
-- `kind`: `brief | literature_review | paper_vs_code | check_only`
+- `kind`: `brief | literature_review | paper_vs_code | paper | check_only`
+- `goal_id`: the goal in `config.json` this run answers, or null; one run answers one question
 - `depth`: `quick | standard | deep`
 - `budget`: `{calls, used}`, in tool calls counted from Events; the default per depth is a guess until step 0 of the research test
 - `answers`: what the person said in the interview, as relayed through `status`
@@ -286,15 +287,16 @@ The headline counts quotes and cited passages (evidence rows), not claims: "52 q
 
 ## 5. Stage names
 
-`frame, plan, answer, audit, research, fit, write, review, check`
+`frame, plan, answer, audit, research, fit, write, review, check`, plus `outline` and `draft` in `paper` runs
 
 | Kind | Order |
 |---|---|
 | `brief`, `literature_review` | frame → plan → answer → [audit → research]* → fit → write → review → check |
 | `paper_vs_code` | frame → plan → research (two directions) → audit → write → review → check |
+| `paper` | outline → draft → review → check, from a finished brief |
 | `check_only` | check |
 
-`guide(stage)` accepts these nine names plus `paper-code`. The layout is chosen in `write`. The older names (interview, narrow, search plan, search, synthesize, outline, draft) are retired; their text folds into these files (`01-research.md`).
+`guide(stage)` accepts these eleven names plus `paper-code`, and returns the text of the skill chosen for that stage. The layout is chosen in `write`. The ten skills keep their names; `skills-and-features.md` maps them to stages.
 
 ## 6. Operations
 

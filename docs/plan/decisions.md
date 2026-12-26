@@ -35,6 +35,7 @@ What was in conflict between the six plans, what was chosen and why, and which f
 | C25 | `Check.result` names (`pass`, `fail`) invite showing a miss as wrong | Kept as a sorting key that is never displayed; wording comes only from the tables | Least change to stored data; the display rule is what matters | records 2 |
 | C26 | Research test came after splitting in 01 | Step 1 for arms 1, 2 and 4 runs right after the loop and challenge exist (slice 7); splitting, fit and review are tested later as added arms | The question "does the loop help at all" should be answered before more is built on it | 01 (8), build-order |
 | C27 | The app came last (slice 12); the owner asked for a UI people work in | Its four main screens move to slice 5; the rest stay in slice 12 | A stated goal should not be the last thing built, and slice 5 already adds the read calls it needs | build-order, 06 (8) |
+| C28 | The joined plan folded ten skills into stage files, dropped swapping, several goals and paper runs, and left out Feynman's experiment workflows without saying so | All restored or placed in `skills-and-features.md`; experiments become steps 13 and 14 | The owner asked where they had gone. Losing working behaviour silently is a defect | 01, records, build-order, README |
 
 ## 2. What is measured, what is a guess
 
@@ -100,6 +101,8 @@ Nothing in the design has been tested on text that is not mostly English.
 5. **Contact email and outside services.** Recommendation: never sent by default; Unpaywall stays off until the owner or user sets an address with a command that prints who receives it.
 6. **Whether third-party code (claimcite) may be executed in a sandbox for the identity bake-off.** Recommendation: yes. If no, only the borrowed-module and own-code arms run.
 7. **Budget for the research test.** Slice 7 is 40 tasks × 3 arms at two budget levels (240 reports) plus scoring; the cost is unknown until step 0 measures it. The owner sets the ceiling after step 0.
+8. **Are replication and experiments part of Loom?** Recommendation: yes, but after launch (steps 13 and 14).
+9. **Confirm the question before every search?** Recommendation: only for deep runs, with a project setting to always confirm. Today's skills always confirm.
 
 Defaults taken without asking (say so if any is wrong): PDF reading always present with a vendored pypdf; `robots.txt` honoured; User-Agent is name and version only; no built-in web search provider; records not committed to git; page text kept until pruned; no hosted service; `paper_vs_code` does not run the code; "weaker model" is a project setting; conflict look on key sentences only; unmeasured opinions hidden behind a click; Stop hook on only where a run was started; no telemetry.
 
