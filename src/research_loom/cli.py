@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import shlex
 import sys
 
 from . import __version__, ops
@@ -46,7 +47,7 @@ def show_status(state, out=None):
     items = sorted(state['loose_ends'], key=lambda i: not i['key'])
     for item in items[:25]:
         place = f"C{item['n']}" if item['n'] else ''
-        name = LABELS[item['kind']][0] if item['kind'] in LABELS else {'single_source': 'One source only'}.get(item['kind'], 'Gap')
+        name = LABELS[item['kind']][0] if item['kind'] in LABELS else {'single_source': 'One source only'}.get(item['kind'], {'review_partly': 'Quote lacks a detail', 'review_contradicted': 'Reader sees a conflict', 'review_not_covered': 'Reader sees no support'}.get(item['kind'], 'Gap'))
         print(f"  {place:<4} {name}{' (' + item['reason'] + ')' if item.get('reason') else ''}: {item['text']}", file=out)
     if len(items) > 25:
         print(f'  and {len(items) - 25} more', file=out)
@@ -76,6 +77,9 @@ def main(argv=None):
     command = commands.add_parser('status', help='check the draft and say what the run needs next')
     command.add_argument('--answers', help='what the user answered when asked about the question')
     command.add_argument('--confirmed', choices=['yes', 'no'], help='whether the user agreed to the sub-questions')
+    commands.add_parser('review-tasks', help='print the task for a separate reader of the sentences')
+    command = commands.add_parser('submit-review', help="store the reader's answer")
+    command.add_argument('answer', help='a JSON file, or - for standard input')
     commands.add_parser('report', help='finish the run and write the page')
     command = commands.add_parser('guide', help='instructions for one stage')
     command.add_argument('stage')
@@ -85,8 +89,9 @@ def main(argv=None):
     for name, command in commands.choices.items():
         if name != 'check':
             command.add_argument('--project', type=Path, default=Path('.'))
-        if name in ('status', 'report'):
+        if name in ('status', 'report', 'review-tasks', 'submit-review'):
             command.add_argument('--run', help='a run id, if not the current one')
+        if name in ('status', 'report'):
             command.add_argument('--offline', action='store_true', help='use only text stored earlier')
         if name in ('start', 'status', 'report'):
             command.add_argument('--json', action='store_true', help='print data instead of text')
@@ -115,6 +120,14 @@ def research(args):
     elif args.command == 'purge':
         from loom_capture.cli import main as capture
         return capture(['purge', '--project', str(args.project)])
+    elif args.command == 'review-tasks':
+        run_id = ops.run_id(args.project, args.run)
+        program = f'python3 {shlex.quote(str(Path(sys.argv[0]).resolve()))}' if sys.argv[0].endswith('.py') else 'rloom'
+        print(ops.review_tasks(args.project, run_id, command=f'{program} submit-review - --project {shlex.quote(str(args.project.resolve()))} --run {run_id}') or 'Nothing waits for a reader.')
+    elif args.command == 'submit-review':
+        done = ops.submit_review(sys.stdin.read() if args.answer == '-' else Path(args.answer).read_text(encoding='utf-8-sig'), args.project, args.run)
+        print(f"Stored {done['stored']}. {done['left']} still to read." + ''.join(f'\n  {p}' for p in done['problems']))
+        return 1 if done['problems'] else 0
     elif args.command == 'report':
         report = ops.report(args.project, args.run, offline=args.offline)
         print(json.dumps(report.data, indent=2, ensure_ascii=False)) if args.json else show(report.data)

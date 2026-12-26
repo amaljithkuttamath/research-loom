@@ -9,6 +9,10 @@ def facts(claims, sub_questions, primary):
     keyed = [c for c in claims if c[1].key]
     if sub_questions and not keyed:
         out.append(item('missing_heading', 'answer', 'The draft has no "Answer" heading with sentences under it.', 'add_heading', True))
+    own = [c for _, c, state in keyed if state not in ('limit', 'background', 'pending')]
+    quoted = sum(bool(c.evidence) for c in own)
+    if len(own) > 1 and quoted * 2 < len(own):
+        out.append(item('answer_unquoted', 'answer', f'Only {quoted} of {len(own)} sentences under Answer carry a quote. Where one reports what a source found, repeat the mark of that finding.', 'cite', True))
     answered = {c.sub_question for _, c, _ in claims if c.sub_question}
     for question in sub_questions:
         alone = len(sub_questions) == 1 and keyed

@@ -17,7 +17,7 @@ from research_loom import cli, ops  # noqa: E402
 from research_loom.engine import audit, flow, plan, run as engine  # noqa: E402
 from research_loom.engine.guide import STAGES, guide  # noqa: E402
 from research_loom.errors import LoomError  # noqa: E402
-from research_loom.proof import cite  # noqa: E402
+from research_loom.proof import cite, review  # noqa: E402
 from research_loom.records import kv  # noqa: E402
 from research_loom.records.store import Store  # noqa: E402
 from research_loom.sources.net import Net, Response  # noqa: E402
@@ -66,7 +66,7 @@ class FlowTests(RunCase):
         state = self.status(half)
         self.assertEqual((state['stage'], [i['kind'] for i in state['loose_ends']]), ('research', ['unanswered']))
         state = self.status(GOOD)
-        self.assertEqual((state['stage'], state['may_finish'], state['loose_ends']), ('check', True, []))
+        self.assertEqual((state['stage'], state['may_finish'], state['loose_ends']), ('review', False, []))  # a separate reader, if there is one; the page does not wait for it
         report = ops.report(self.project, net=self.web)
         self.assertTrue(report.page.read_text().startswith('<!doctype html>'))
         self.assertIn('Assumed: Only one season counts.', report.data['header_lines'])
@@ -125,6 +125,65 @@ class FlowTests(RunCase):
         self.assertIn('no_evidence', [i['kind'] for i in state['loose_ends']])
         view = ops.report(self.project, net=self.web).data
         self.assertEqual([c['state'] for c in view['claims']], ['located', 'no_evidence', 'located'])
+
+    def review(self, **changes):
+        """Answer every waiting task as a reader who is content, but for the sentences given as {first word: point}."""
+        run = engine.find(self.project)
+        held, out = run.store.view(run.id), []
+        for task_id, task in review.pending(held, run.report).items():
+            words = task['sentence']
+            out.append({'task': task_id, 'points': [changes.get(words.split()[0]) or {'claim_words': words, 'status': 'covered', 'passage_words': ' '.join(task['passages'][0]['text'].split()[-6:])}]})
+        return ops.submit_review('Here it is:\n' + json.dumps(out), self.project)
+
+    def test_a_reader_questions_a_sentence_once_and_cannot_prove_one(self):
+        self.begin()
+        self.status(GOOD)
+        self.assertIn('nine of twelve sites failed', ops.review_tasks(self.project))
+        done = self.review(Nine={'claim_words': 'Nine of the twelve sites failed at first.', 'status': 'contradicted', 'passage_words': 'nine of twelve sites failed'})
+        self.assertEqual((done['stored'], done['problems'], done['left']), (3, [], 0))
+        state = self.status()
+        self.assertEqual((state['stage'], [i['kind'] for i in state['loose_ends']]), ('write', ['review_contradicted']))
+        view = ops.report(self.project, net=self.web).data
+        self.assertEqual({c['state'] for c in view['claims']}, {'located'})  # an opinion changes no result
+        self.assertEqual([bool(c['opinion']['concern']) for c in view['claims']], [False, True, False])
+        self.assertTrue([x for x in view['header_lines'] if 'compared 3 of 3' in x and 'questions 1' in x], view['header_lines'])
+        better = GOOD.replace('Nine of the twelve sites failed at first', 'Nine of twelve sites failed the first inspection')
+        self.assertEqual(self.status(better)['stage'], 'review')
+        self.assertEqual(ops.review_tasks(self.project).count('## Task'), 1)  # only what changed
+        self.review()
+        self.assertEqual(self.status()['stage'], 'check')
+
+    def test_a_reader_cannot_make_the_run_go_on_for_ever(self):
+        self.begin()
+        for n in range(6):
+            state = self.status(GOOD.replace('Nine of the twelve sites', 'Nine of the twelve sites' + ' again' * n))
+            if state['stage'] == 'check':
+                break
+            self.review(Nine={'claim_words': 'Nine', 'status': 'not_covered'})
+        self.assertEqual((state['stage'], n), ('check', 2))
+
+    def test_what_a_reader_says_is_checked(self):
+        task = {'sentence': 'Costs rose by 40% in 2020.', 'passages': [{'text': 'Costs rose by 40% overall.'}]}
+        def judge(*points):
+            return review.judge(task, [dict(zip(('claim_words', 'status', 'passage_words'), p)) for p in points])
+        self.assertEqual(judge(('Costs rose by 40%', 'covered', 'Costs rose by 40%'), ('in 2020', 'not_covered', ''))[0], 'partly')
+        value, notes, _ = judge(('Costs rose by 40%', 'covered', 'Costs rose by 40%'))
+        self.assertEqual((value, notes), ('partly', ['The reviewer did not address: 2020']))
+        self.assertEqual(judge(('Costs rose by 40%', 'covered', 'Costs rose by 40%'), ('in 2020', 'naming', ''))[0], 'covered')
+        for wrong in (('in 2020', 'naming', ''), ('Prices rose', 'covered', 'Costs rose'), ('Costs rose', 'covered', 'Prices rose'), ('Costs rose', 'contradicted', ''), ('Costs rose', 'proven', 'Costs')):
+            with self.assertRaises(ValueError):
+                judge(wrong)
+        with self.assertRaises(ValueError):
+            review.judge(task, [])
+        with self.assertRaises(LoomError):
+            review.submit(None, '', {}, {}, 'I found nothing wrong.')
+
+    def test_an_answer_mostly_without_quotes_is_sent_back(self):
+        self.begin()
+        thin = GOOD.replace('Most of the sites failed their first inspection.[^1][^2]', 'Most sites failed. [from Q1] The spring was wet. [from Q2] Both held at once. [from Q1, Q2]')
+        self.assertIn('answer_unquoted', [i['kind'] for i in self.status(thin)['loose_ends']])
+        fair = thin.replace('Most sites failed. [from Q1]', 'Most sites failed.[^1]').replace('was wet. [from Q2]', 'was wet.[^2]')
+        self.assertNotIn('answer_unquoted', [i['kind'] for i in self.status(fair)['loose_ends']])
 
     def test_rounds_end_even_if_nothing_improves(self):
         self.begin()
@@ -282,7 +341,7 @@ class HookTests(RunCase):
         self.assertIn('Checked against stored text only.', page)
         self.assertIn('Partial: it ended before', page)
         state = self.status()
-        self.assertEqual((state['stage'], state['round'], state['counts']['rows']['located']), ('check', 1, 4))
+        self.assertEqual((state['stage'], state['round'], state['counts']['rows']['located']), ('review', 1, 4))
 
     def test_ending_a_turn_to_ask_does_not_answer_for_the_user(self):
         state = self.begin('\n'.join(f'- Q{n}: Question number {n}?' for n in range(1, 6)))
@@ -395,7 +454,8 @@ class SharedTests(RunCase):
         folder = self.project / 'research/how-many-sites-failed'
         (folder / 'plan.md').write_text(PLAN)
         (folder / 'report.md').write_text(GOOD)
-        self.assertIn('Next stage: check', call('status'))
+        self.assertIn('Next stage: review', call('status'))
+        self.assertIn('submit-review - --project', call('review-tasks'))
         self.assertIn((folder / 'report.html').as_uri(), call('report'))
         call('consent', '--capture', 'yes')
         self.assertIn('Deleted', call('purge'))

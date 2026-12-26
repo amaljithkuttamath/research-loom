@@ -22,6 +22,8 @@ Findings, each sentence with its evidence.[^2]
 
 **Evidence.** {{cite_format}}. This applies to the Answer section too; a mark can be used again.
 
+- In the Answer section, a sentence that reports what a source found repeats the mark of that finding from below, so the reader is one click from the proof. Keep `[from Q1, Q3]` for a sentence that weighs several findings against each other. Usually that is one or two sentences, not all of them.
+- A quote must back the whole sentence: the same direction, the same group, the same numbers. If it backs half, split the sentence or add the second quote.
 - Copy the quote from the page itself, 8 to 40 words, without changing or joining anything. Loom opens the address and looks for those exact words.
 - A search result snippet, or a summary your fetch tool wrote, is not the source's wording. Quote only text you saw as the page's own.
 - Give the address where those words stand: the PDF if you read the PDF, not the page that links to it.

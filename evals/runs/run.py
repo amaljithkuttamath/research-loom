@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 
-TOOLS = 'Bash,WebFetch,WebSearch,Read,Write,Edit,Skill,Glob,Grep,ToolSearch'
+TOOLS = 'Bash,WebFetch,WebSearch,Read,Write,Edit,Skill,Glob,Grep,ToolSearch,Agent'
 YES = 'Yes, you may record that. Yes to the question as you framed it. Go ahead.'
 
 

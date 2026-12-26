@@ -76,6 +76,23 @@ def report(project='.', run_id=None, *, offline=False, net=None):
     return result
 
 
+def run_id(project='.', run_id=None):
+    from .engine import run
+    return run.find(project, run_id).id
+
+
+def review_tasks(project='.', run_id=None, *, command='rloom submit-review -'):
+    """The complete prompt for a separate reader of the sentences, for a fresh model call. '' when nothing waits."""
+    from .engine import run
+    return run.review_tasks(run.find(project, run_id), command)
+
+
+def submit_review(text, project='.', run_id=None):
+    """Store the reader's answer. Returns {'stored', 'problems', 'left'}."""
+    from .engine import run
+    return dict(zip(('stored', 'problems', 'left'), run.submit_review(run.find(project, run_id), text)))
+
+
 def guide(stage, project='.'):
     """Instructions for one stage."""
     from .engine.guide import guide as read
@@ -92,4 +109,4 @@ def consent(project='.', *, capture):
     return run.capture_state(run.consent(project, capture))
 
 
-OPS = {'start': start, 'status': status, 'guide': guide, 'check': check, 'report': report, 'consent': consent}
+OPS = {'start': start, 'status': status, 'guide': guide, 'check': check, 'report': report, 'consent': consent, 'review_tasks': review_tasks, 'submit_review': submit_review}

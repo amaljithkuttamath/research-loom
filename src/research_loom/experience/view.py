@@ -1,5 +1,6 @@
 """Assemble stored records into the one export every page and file is made from. Decides nothing."""
 from ..errors import LoomError
+from ..proof import review
 from ..proof.labels import LABELS, WHERE, headline, reason_text, summary
 
 
@@ -39,6 +40,7 @@ def build_view(run_id, store):
         checks.setdefault(check['subject_id'], []).append(check)
     cited = report.get('source_ids', list(held['Source']))  # an earlier draft may have cited others
     names = {record_id: f'S{n}' for n, record_id in enumerate((i for i in held['Source'] if i in cited), 1)}
+    second = review.opinions(held, report)
     claims = []
     for claim_id in report['claim_ids']:
         claim, state = held['Claim'][claim_id], report['states'][claim_id]
@@ -51,7 +53,9 @@ def build_view(run_id, store):
                          'reason': reason_text(check['reason_code'], check['part']) if check and check['reason_code'] else '',
                          'notes': check['notes'] if check else []})
         near = next((c['passage_ids'][0] for c in checks.get(claim_id, []) if c['kind'] == 'nearest_passage'), None)
-        claims.append({'n': claim['n'], 'text': claim['text'], 'span': claim['span'], 'state': state['state'], 'reason': state['reason'], 'marks': [MARKS[m] for m in state['marks'] if m in MARKS],
+        opinion = second.get(claim_id)
+        claims.append({'opinion': {'value': opinion['value'], 'concern': review.CONCERNS.get(opinion['value'], ''), 'detail': review.DETAIL if opinion['value'] == 'partly' else '', 'points': opinion['points'], 'notes': opinion['notes']} if opinion else None,
+                       'n': claim['n'], 'text': claim['text'], 'span': claim['span'], 'state': state['state'], 'reason': state['reason'], 'marks': [MARKS[m] for m in state['marks'] if m in MARKS],
                        'evidence': rows, 'nearest': near, 'from': [held['Claim'][i]['n'] for i in claim['from_claims'] if i in held['Claim']]})
     passages = {p['id']: {'text': p['text'], 'before': p['before'], 'after': p['after'], 'source': names[p['source_id']],
                           'label': p['position']['label']} for p in held['Passage'].values() if p['source_id'] in names}
@@ -64,11 +68,15 @@ def build_view(run_id, store):
             'origin': record['origin'], 'complete': record['complete'], 'read': bool(record['text_sha256']),
             'reason': reason_text(reason, short['label'] if short else '') if reason else '', 'detail': record['detail'],
             'pages': sum(p['kind'] == 'page' for p in record['parts']), 'fetched_at': record['fetched_at']}
-    lines = run_lines(held['Run'].get(run_id, {}), report) + ['Support was not reviewed. Loom looks for the quoted words; it does not judge whether they back the sentence.']
+    asked = sum(o['value'] in review.CONCERNS for o in second.values())
+    lines = run_lines(held['Run'].get(run_id, {}), report)
+    lines.append(f"An AI reader compared {len(second)} of {sum(s['state'] == 'located' for s in report['states'].values())} sentences that have a located quote with their passages, and questions {asked}. In {sum(o['value'] == 'partly' for o in second.values())} more, the quote does not show every detail. "
+                 'This is an opinion, and it can be wrong. It should be another agent than the writer; Loom cannot confirm that it was. Conclusions and limits were not read.' if second else
+                 'Support was not reviewed. Loom looks for the quoted words; it does not judge whether they back the sentence.')
     if report['ended'] == 'checked_offline':
         lines.append('Checked against stored text only.')
     return {'view_schema': 1, 'run': run_id, 'at': report['at'], 'markdown': report['markdown'], 'blocks': report['blocks'],
-            'headline': headline(report['counts']), 'summary': summary(report['counts']), 'counts': report['counts'],
+            'headline': headline(report['counts']), 'summary': summary(report['counts']) + (f" The AI reader questions {asked} sentence{'' if asked == 1 else 's'}." if asked else ''), 'counts': report['counts'],
             'claims': claims, 'passages': passages, 'sources': sources, 'header_lines': lines, 'loose_ends': sum(i['fixable'] for i in report['loose_ends']),
             'question': held['Run'].get(run_id, {}).get('question', ''),
             'labels': {k: {'name': v[0], 'meaning': v[1], 'mark': v[2], 'tone': v[3]} for k, v in LABELS.items()}}

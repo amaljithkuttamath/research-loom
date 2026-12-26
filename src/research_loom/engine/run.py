@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from ..errors import LoomError
-from ..proof import cite
+from ..proof import cite, review
 from ..proof.check import run as check
 from ..records import kv
 from ..records.store import FOLDER, Store, find_project, now
@@ -179,7 +179,11 @@ def inspect(run, net=None, offline=False, final=False, draft=None):
 
 def step(run, planned, items):
     needs_yes = bool(planned['sub_questions']) and flow.must_confirm(run['depth'], setting(run.store.root.parent, 'confirm')) and run['confirmed'] is None
-    return flow.next_action(planned['sub_questions'], run['depth'], needs_yes, run['audits'] or [], items)
+    unread = 0
+    if run.report and run['audits']:
+        held = run.store.view(run.id)
+        items, unread = items + review.concerns(held, run.report), len(review.pending(held, run.report))
+    return flow.next_action(planned['sub_questions'], run['depth'], needs_yes, run['audits'] or [], items, unread, run['reviews'] or [])
 
 
 def status(run, net=None, plan=None, draft=None, answers=None, confirmed=None, offline=False):
@@ -196,6 +200,8 @@ def status(run, net=None, plan=None, draft=None, answers=None, confirmed=None, o
         run.save(sub_questions=planned['sub_questions'], confirmed=confirmed)
     planned, items = inspect(run, net, offline)
     action = step(run, planned, items)
+    if run.report and run['audits']:
+        items = items + review.concerns(run.store.view(run.id), run.report)
     capture = capture_state(run.store)
     run.save(stage=action.stage, capture=capture, ended=None, sessions=list(dict.fromkeys((run['sessions'] or []) + [session()])))
     activate(run.store, run.id)
@@ -210,6 +216,23 @@ def status(run, net=None, plan=None, draft=None, answers=None, confirmed=None, o
             'round': len(run['audits'] or []), 'may_finish': action.stage == 'check', 'ask_user': ask, 'loose_ends': items,
             'counts': run.report['counts'] if run.report else None, 'problems': planned['problems'], 'capture': capture,
             'paths': {k: str(run.file(k)) for k in run['paths']}}
+
+
+def review_tasks(run, command):
+    """The whole prompt for a separate reader, or '' when nothing waits."""
+    held = run.store.view(run.id)
+    waiting = review.pending(held, run.report) if run.report else {}
+    return review.prompt(run['question'], waiting, command) if waiting else ''
+
+
+def submit_review(run, text):
+    if not run.report:
+        raise LoomError('There is no checked draft to review yet. Run `rloom status` first')
+    stored, problems = review.submit(run.store, run.id, run.store.view(run.id), run.report, text)
+    done = len(run['audits'] or [])
+    if stored and (run['reviews'] or [None])[-1] != done:
+        run.save(reviews=(run['reviews'] or []) + [done])
+    return stored, problems, len(review.pending(run.store.view(run.id), run.report))
 
 
 def finish(run, net=None, offline=False, draft=None, closing=True):

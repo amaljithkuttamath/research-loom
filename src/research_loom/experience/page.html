@@ -43,6 +43,7 @@ aside h2{font-size:19px;line-height:1.3;margin:0 0 4px}aside p{margin:0 0 12px}.
 .passage mark{background:var(--sel);color:var(--ink);font-weight:600}
 .ok-t{color:var(--ok)}.look-t{color:var(--look)}.gap-t{color:var(--gap)}
 .from{display:block;width:100%;min-height:44px;padding:10px 0;text-align:start;font-weight:400;background:none;border:0;border-bottom:1px solid var(--line)}.from:hover{color:var(--accent)}
+.op{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}.q{color:var(--look);font:600 12px Inter,system-ui,sans-serif;margin-inline-start:2px}
 #close{display:none}
 footer{font-size:15px;border-top:1px solid var(--line);padding-block:28px 48px}footer h2{font-size:19px;margin:0 0 10px}
 footer ul{list-style:none;padding:0;margin:0 0 20px}footer li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}footer a{color:var(--accent)}
@@ -67,7 +68,7 @@ const TAG=/\s*\[(?:\^[^\]\s]+|background|pending|limit|from\s[^\[\]]{1,80})\](?!
 const clean=t=>t.replace(LINK,'$1').replace(TAG,'').replace(/\*\*|__|`/g,'').replace(/(^|[\s(])[*_](?=\S)|(\S)[*_](?=[\s).,;:]|$)/g,'$1$2').replace(/\s*\n\s*(?:>\s?)?/g,' ')
 const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')
 const link=u=>{if(!/^https?:\/\//.test(u))return el('span',u);const a=el('a',short(u));a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
-const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'
+const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'||!!c.opinion?.concern
 const marks={};let current=null
 const flat=t=>t.replace(/\s+/g,' ') // a PDF may break the line after every word
 const passage=id=>{const p=V.passages[id],b=el('div',null,'passage');b.append((p.before?'…':'')+flat(p.before),el('mark',flat(p.text)),flat(p.after)+(p.after?'…':''));return b}
@@ -90,6 +91,12 @@ function select(n,scroll){
     }else{const p=el('p','Cited: ');p.append(link(r.address));e.append(p)}
     box.append(e)
   }
+  if(c.opinion){
+    const o=c.opinion,e=el('div',null,'e op');e.append(el('b',o.concern?'The AI reader questions this':o.detail?'The AI reader notes a detail':'The AI reader raised no concern','t'),el('p',o.concern||o.detail||'It compared the sentence with the passage above.'));const named=o.points.filter(p=>p.status==='naming');if(named.length)e.append(el('p','Not judged, because it only names the source: '+named.map(p=>'“'+p.claim_words+'”').join(', '),'soft'))
+    for(const p of o.concern||o.detail?o.points.filter(p=>p.status!=='covered'&&p.status!=='naming'):[]){e.append(el('p',(p.status==='contradicted'?'Conflicts: ':'Not in the quoted passage: ')+'“'+p.claim_words+'”'+(p.passage_words&&p.status==='contradicted'?' / “'+p.passage_words+'”':'')))}
+    for(const m of o.concern||o.detail?o.notes:[])e.append(el('p',m))
+    e.append(el('p','An opinion, and it can be wrong. No person has measured how often.','soft'));box.append(e)
+  }
   for(const m of c.marks||[])box.append(el('p',m,'look-t'))
   if(c.nearest){const e=el('div',null,'e');e.append(el('b','Closest passage by shared words','t'),el('p','Loom picked this. Nobody has reviewed it.','soft'),passage(c.nearest),from(c.nearest));box.append(e)}
   if(c.from.length)box.append(el('b','Drawn from','t'))
@@ -109,7 +116,7 @@ for(const b of titled?V.blocks.slice(1):V.blocks){
     const s=el('span',clean(V.markdown.slice(c.span.start,c.span.end)),'s '+l.mark+' '+l.tone+(needs(c)?'':' quiet'))
     s.dataset.mark=l.mark;s.dataset.name=l.name;s.tabIndex=0;s.setAttribute('role','button');s.setAttribute('aria-pressed','false');s.setAttribute('aria-label',s.textContent+' — '+l.name);s.title=l.name
     s.onclick=()=>select(c.n);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(c.n)}}
-    marks[c.n]=s;n.append(s);at=c.span.end
+    marks[c.n]=s;n.append(s);if(c.opinion?.concern){const q=el('sup','?','q');q.title='The AI reader questions this';n.append(q)}at=c.span.end
   }
   n.append(clean(V.markdown.slice(at,b.end)).replace(/^\[\^([^\]]+)\]:/,'$1.'))
   if(b.type==='heading')n.textContent=n.textContent.replace(/^Q\d+[.:)]?\s+/,'')
