@@ -69,7 +69,8 @@ const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')
 const link=u=>{if(!/^https?:\/\//.test(u))return el('span',u);const a=el('a',short(u));a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
 const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'
 const marks={};let current=null
-const passage=id=>{const p=V.passages[id],b=el('div',null,'passage');b.append((p.before?'…':'')+p.before,el('mark',p.text),p.after+(p.after?'…':''));return b}
+const flat=t=>t.replace(/\s+/g,' ') // a PDF may break the line after every word
+const passage=id=>{const p=V.passages[id],b=el('div',null,'passage');b.append((p.before?'…':'')+flat(p.before),el('mark',flat(p.text)),flat(p.after)+(p.after?'…':''));return b}
 const from=id=>{const p=V.passages[id],s=V.sources[p.source],e=el('p',null,'soft');e.append(s.title?s.title+' · ':'',link(s.address),p.label?' · '+p.label:'');return e}
 
 function select(n,scroll){
