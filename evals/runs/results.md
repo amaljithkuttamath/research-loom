@@ -14,7 +14,27 @@ Run 2026-12-26 with Claude Code 2.1.358 on one cloud machine. Ten questions (`qu
 
 The 7 quotes not located could not be checked: 6 on a site whose robots.txt asks automated readers to stay away, 1 on a page that links to a document Loom did not read.
 
-**The missed target.** Most other Sonnet answer sentences are conclusions that point to sections with quotes (`[from Q1]`). They can be followed, but in two clicks. In three Sonnet runs no answer sentence has its own quote. 47% is above the 40% at which the plan says to rethink the method.
+**The missed target.** Most other Sonnet answer sentences are conclusions that point to sections with quotes (`[from Q1]`). They can be followed, but in two clicks. In three Sonnet runs no answer sentence has its own quote. 47% is above the 40% at which the plan says to rethink the method. It was met after the fixes below.
+
+## After the two fixes
+
+Same day, same twenty questions and models. The answer now has to carry its quotes, and a separate AI reader compares each quoted sentence with its passage before the run may finish.
+
+| Measure | Haiku before | Haiku after | Sonnet before | Sonnet after |
+|---|---|---|---|---|
+| **Answer sentences with a quote of their own (target 60% on Sonnet)** | 30 of 44 | 35 of 53 (66%) | 20 of 43 (47%) | **30 of 48 (63%), met** |
+| Quotes located | 159 of 166 | 160 of 169 | 254 of 254 | 277 of 277 |
+| Runs with a separate reader | - | 8 of 10 | - | 10 of 10 |
+| Quoted sentences the reader compared | - | 90 of 125 | - | 200 of 204 |
+| Median minutes for a run | 2.3 | 4.2 | 3.7 | 4.6 |
+
+The 9 Haiku quotes not located are all in one paper on a site that refuses Loom.
+
+**Are the sentences better, or only better at pleasing the reader?** We gave both sets of twenty reports to a fresh Sonnet reader that took no part in the runs. Of the sentences left as written, it raised something about 60 of 287 before and 11 of 280 after. It uses the same instructions as the reader in the runs, so this shows that gaps were closed, not that the reports are right.
+
+**Two faults in this round, both on Haiku.** Two runs skipped the reader, and one confirmed the question on the user's behalf. The instructions were changed and the six Haiku questions concerned were run again: a separate reader in 6 of 6, nothing answered for the user in 6 of 6. The rule against answering for the user is still only an instruction; code cannot see who answered.
+
+The rest of this page describes the version before the fixes.
 
 ## A located quote can still be the wrong quote
 
@@ -23,7 +43,7 @@ We read 40 located sentences, 20 per model, drawn at random, against their quote
 - **Haiku:** 1 of 20 quotes had nothing to do with its sentence, and about 3 more backed only part of it.
 - **Sonnet:** none was wrong, and about 1 backed only part.
 
-Outside that sample, one Haiku brief says a study "reports no first-year gain" and quotes: "Student achievement improved modestly in the first year". Loom marked it "Quote located", which is true and not enough. This is the largest known weakness.
+Outside that sample, one Haiku brief says a study "reports no first-year gain" and quotes: "Student achievement improved modestly in the first year". Loom marked it "Quote located", which is true and not enough. The AI reader added since then catches this one; `evals/reviewer/results.md` says how well it does.
 
 ## What earlier rounds found
 

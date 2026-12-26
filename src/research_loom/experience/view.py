@@ -69,8 +69,9 @@ def build_view(run_id, store):
             'reason': reason_text(reason, short['label'] if short else '') if reason else '', 'detail': record['detail'],
             'pages': sum(p['kind'] == 'page' for p in record['parts']), 'fetched_at': record['fetched_at']}
     asked = sum(o['value'] in review.CONCERNS for o in second.values())
+    lacking = sum(o['value'] == 'partly' for o in second.values())
     lines = run_lines(held['Run'].get(run_id, {}), report)
-    lines.append(f"An AI reader compared {len(second)} of {sum(s['state'] == 'located' for s in report['states'].values())} sentences that have a located quote with their passages, and questions {asked}. In {sum(o['value'] == 'partly' for o in second.values())} more, the quote does not show every detail. "
+    lines.append(f"An AI reader compared {len(second)} of {sum(s['state'] == 'located' for s in report['states'].values())} sentences that have a located quote with their passages, and questions {asked or 'none'}. " + (f'In {lacking} more, the quote does not show every detail. ' if lacking else '') +
                  'This is an opinion, and it can be wrong. It should be another agent than the writer; Loom cannot confirm that it was. Conclusions and limits were not read.' if second else
                  'Support was not reviewed. Loom looks for the quoted words; it does not judge whether they back the sentence.')
     if report['ended'] == 'checked_offline':

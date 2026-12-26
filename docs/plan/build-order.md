@@ -30,7 +30,7 @@ Three rules for the whole sequence:
 
 ## Slice 2. A real brief in Claude Code, with its page
 
-**Built 2026-12-26.** Results: `evals/runs/results.md`. Not met: 47% of Sonnet's answer sentences carry a quote of their own, against 60%. Not tested: claude.ai and Cowork. Proposed, not decided: bring a small support check forward from slice 8, because a real run quoted a sentence that says the opposite.
+**Built 2026-12-26.** Results: `evals/runs/results.md`. The first version missed one target (47% of Sonnet's answer sentences carried their own quote, against 60%); after a fix it is 63%. Not tested: claude.ai and Cowork. Brought forward from slice 8, because a real run quoted a passage that says the opposite: a small support check by a separate AI reader (`evals/reviewer/results.md`). Still for slice 8: people labelling 200 sentences, looking for better evidence, conflicts, and reading conclusions.
 
 **Usable result:** three typed lines in Claude Code produce a researched brief and a page where each sentence opens to its passage or names its gap. This is the first slice that does research.
 

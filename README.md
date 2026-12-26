@@ -22,7 +22,7 @@ That is the whole setup in Claude Code. It needs Python 3.9 or newer and nothing
 
 The plan and the draft are ordinary files beside the page. Edit them and ask the agent to go on.
 
-**"Located" is not "true".** Loom shows that the quoted words are in the source. It does not judge whether they support the sentence, so the passage is always there for you to read.
+**"Located" is not "true".** Loom shows that the quoted words are in the source. Whether they support the sentence is a separate matter: a second AI agent compares the two and questions what does not fit. That is an opinion and can be wrong, so the passage is always there for you to read.
 
 **It asks once per project** whether it may record what the web tools return, so it can check quotes from sites that refuse Loom itself. The record stays in `.research-loom/` on your computer. Everything works without it.
 
@@ -162,7 +162,7 @@ Every sentence gets one plain label: quote located, wording differs (with the cl
 
 - **It reads** web pages, PDFs page by page, and open copies of papers on arXiv and Europe PMC.
 - **It is strict about numbers.** "5 g" is not located in "1.5 g", nor "106" in "10⁶".
-- **It does not judge** whether a passage supports the sentence. "Located" means the words are there.
+- **It does not prove** that a passage supports the sentence. "Located" means the words are there. In a research run a second AI agent also gives its opinion; `rloom check` alone does not.
 - **It is careful about absence.** If any part of a source could not be read, a missing quote is "could not check".
 - **It asks politely:** one request a second per site, robots.txt respected, public addresses only.
 - **It stores** the text it fetched in `.research-loom/`, which Git ignores, only if the project already has that folder or you pass `--project`. `--offline` checks again from stored text.
