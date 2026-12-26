@@ -23,7 +23,7 @@ Each keeps its name, can be called on its own, and can be swapped for one of you
 
 1. **Swapping a skill.** The order stays as today: what you just said, environment, the goal's choice, the project's choice, the default. A chosen skill that is missing stops that stage and asks. `config.json` keeps its current stage names, and the engine uses the table above to find the skill for each stage. `guide(stage)` returns the chosen skill's text, so this also works over MCP and in Python where the skill's file can be read.
 2. **Several goals in one project.** Goals stay in `config.json` with their IDs, priorities and own choices. Each goal gets its own run (`Run.goal_id`), because one run answers one question.
-3. **Writing a paper.** New run kind `paper`: a finished brief, then `outline`, `draft`, `review`, `check`. Missing study results stay marked "pending"; the skill's rules on ethics approval, invented results and submission are unchanged.
+3. **Writing a paper.** Run kind `paper`, starting from any of: a finished brief, your own result files, or an existing manuscript. Order: outline, you confirm it, draft, check, review, then revise and check again at most twice, then back to you with what is still open. A revision never inherits the old check, and numbers it adds are listed. Results you do not have yet are marked `[pending]`. Numbers from result files are recomputed by code; settings are checked against the config file. For LaTeX, Loom checks the prose and says which parts it could not read. Reviewer comments are kept one by one with the change made, or "author must decide". The skills' rules on ethics approval, invented results and submission are unchanged.
 4. **Method and validation notes.** They are recorded from step 2, as today. They stay behind the "show unmeasured opinions" switch until step 9 tests them.
 5. **Systematic reviews.** Every candidate paper gets a stored include or exclude decision with a reason, so screening counts come from records.
 6. **Resuming.** `status` with no arguments picks up the active run. A changed question marks the work that depended on it stale and deletes nothing.
@@ -50,7 +50,14 @@ One deliberate change: today Loom confirms the question before every search. The
 
 **Step 13. Replication plans and training recipes.** Loom reads the paper and its code and writes what would be needed to repeat a result, with each detail marked stated, inferred or missing. Nothing is run. Pass bar: on 5 papers with public code, a person who knows the paper agrees with at least 80% of the stated details, and none is invented. Rethink if people find a plain agent's plan just as good.
 
-**Step 14. Running experiments.** A bounded loop: change one thing, measure, keep or discard. It needs a place to run code, a spending cap and a yes from you before each environment is used. Results become sources, so claims about them are checked like any other. Pass bar: one published result repeated from its plan, with every reported number traceable to a stored output. Do not start unless step 13 passes.
+Recipes have their own bar: each one links a result to the data, settings and code that produced it. Still to settle by test: the hard part is finding what is *missing*, so Loom and a plain agent are scored on gaps caught and details invented. If Loom does not win, step 13 ships as a skill.
+
+**Step 14. Running experiments,** in three parts:
+- **14a. Run one command and record it.** You approve the command, folder, image, network, time limit and cost. Loom starts the run itself: a container, no network during the run, no keys or environment variables from your machine, inputs read-only, one output folder, and limits on memory, processor and time. It stores the code version, inputs, outputs, seeds, exit code and full log. A money cap is claimed only where the provider enforces one. A run the agent did by itself is labelled "reported by the agent, not run by Loom".
+- **14b. One replication.** Needs step 13. The success rule is fixed before the run, and "did not match" is a valid finish. The earlier bar, "result repeated", rewarded tuning until it matched.
+- **14c. Change, measure, keep.** For improving something, never for replication. Every try is shown, and the winner is run again on fresh seeds or held-out data.
+
+Pass bar for all three: every reported number traces to a stored output.
 
 Both come after launch. They need code execution, which is a different kind of risk from reading, and nothing earlier depends on them. Whether they belong in Loom at all is owner decision 8.
 

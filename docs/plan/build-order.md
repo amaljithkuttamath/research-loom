@@ -22,7 +22,7 @@ Three rules for the whole sequence:
 | Experience [1] | `build_view`, the mark table, the plain `report` block |
 | Engine | nothing |
 
-**Pass bar:** on trial sets A and B, at least 134 and 125 true quotes located, at most 1 and 3 `not_located`, **zero** altered twins accepted including [74] against [77]; the 30-PDF fixture matches hand marks; the 30 benchmark and 24 trial reports reproduce hand results; net safety tests pass; the Ledger's 37 tests still pass.
+**Pass bar:** on trial sets A and B, at least 134 and 125 true quotes located, at most 1 and 3 `not_located`, **zero** altered twins accepted including [74] against [77]; **zero of at least 40 clipped or changed numbers, signs, units and exponents accepted**, with misses on true quotes measured again under the stricter rule; each repaired fault is put back once and a named test must catch it; a sentence with a link but no quote is `source_only`, not "no evidence"; the 30-PDF fixture matches hand marks; the 30 benchmark and 24 trial reports reproduce hand results; net safety tests pass; the Ledger's 37 tests still pass.
 
 **Stop or rethink:** if any altered quote is still accepted after one repair round, the marker rule is removed entirely and the 6 / 3 extra misses are accepted as `could_not_check`. If the split between Sources text and matcher rules cannot reach the frozen checker's numbers, keep the frozen checker's approach (rules applied to a copy of the text) and give up stable offsets for highlights.
 
@@ -39,7 +39,7 @@ Three rules for the whole sequence:
 | Harnesses [2] | plugin with no `bin/`, hook entry, capture, heartbeat, consent asked once, Stop that checks and writes the Report but does not ask again |
 | Experience [2] | first minute in Claude Code; page printed at the end; header lines |
 
-**Pass bar:** 10 real questions on two models. Every run ends with a page. On the mid model at least 60% of sentences under `Answer` carry evidence (the citing trial got 44 of 59 with one prompt sentence; a long skill may do worse, which is what this measures). No `not_located` on a quote a person can find in a `full` source. The consent question reaches the user in at least 8 of 10 first runs. The plugin installs in Claude Code, claude.ai and Cowork, and what works on each is written down.
+**Pass bar:** 10 real questions on two models. Every run ends with a page. On the mid model at least 60% of sentences under `Answer` carry evidence (the citing trial got 44 of 59 with one prompt sentence; a long skill may do worse, which is what this measures). No `not_located` on a quote a person can find in a `full` source. The consent question reaches the user in at least 8 of 10 first runs. The plugin installs in Claude Code, claude.ai and Cowork, and what works on each is written down. Conformance level 0 (a hook's message reaches the model) passes first. **For each run, from records and never from the agent's account:** Loom called, plan present, audit rounds, searches after the first audit, ended partial.
 
 **Stop or rethink:** if fewer than 40% of key sentences carry evidence on the mid model, footnotes inside a long skill do not work: move the alias route and Loom's own reader (slice 4) ahead and make them the default in Claude Code too. If agents do not keep the `Answer` and sub-question headings, drop heading-based mapping and have `status` ask for a one-line map instead. If the plugin cannot reach its own CLI without `bin/`, fall back to `uvx <name>` and say the plugin needs `uv`.
 
@@ -49,14 +49,14 @@ Three rules for the whole sequence:
 
 | Component | Needs |
 |---|---|
-| Sources [3b, 4] | linked PDFs (three tiers), versions through arXiv and Europe PMC, the other three providers behind the rescue count |
+| Sources [3b, 4, 6a] | Crossref retraction and concern lookup; linked PDFs (three tiers), versions through arXiv and Europe PMC, the other three providers behind the rescue count |
 | Proof [3] | search order with `where`, number check, no-model closest passage |
 | Harnesses [3] | Stop rules with asks; conformance levels 1 to 3 in Claude Code, scripted then real |
 | Records, Engine, Experience | nothing new |
 
-**Pass bar:** set L (40 landing pages): at least 80% of true quotes located where the PDF is reachable, zero twins or control quotes located, at most two extra fetches per miss at the median. First read of set D (at least 150 agent-written quotes by now): at most 2% of true quotes `not_located` where every part is `full`; zero twins accepted; `could_not_check` on true quotes at most 15% from a home network. Stop rules on 20 real report tasks: at least 80% of bad reports end fixed or honestly labelled, and no interview question is asked about. Number-check false alarms measured on 100 sentences.
+**Pass bar:** set L (40 landing pages): at least 80% of true quotes located where the PDF is reachable, zero twins or control quotes located, at most two extra fetches per miss at the median. First read of set D (at least 150 agent-written quotes by now): at most 2% of true quotes `not_located` where every part is `full`; zero twins accepted; `could_not_check` on true quotes at most 15% from a home network. Stop rules on 20 real report tasks: at least 80% of bad reports end fixed or honestly labelled, and no interview question is asked about. Unfinished-run rule over 20 real runs: at least 80% complete an audit round and the rest are marked partial. 20 of 20 known retractions and concerns shown on the page, or "could not check". Number-check false alarms measured on 100 sentences.
 
-**Stop or rethink:** Sources' stop condition: if more than a quarter of true quotes on set D end `not_located` or `could_not_check` from a home network, or any false `located` survives one repair round, Loom stops claiming to re-check sources independently and says "located in what the agent was shown". If the Stop rules fail their bar, they stay in "check and write the Report, never ask" mode. Tier 3 of the landing rule is removed unless it rescues one in five of the remaining misses with zero control hits.
+**Stop or rethink:** Sources' stop condition: if more than a quarter of true quotes on set D end `not_located` or `could_not_check` from a home network, or any false `located` survives one repair round, Loom stops claiming to re-check sources independently and says "located in what the agent was shown". If the Stop rules fail their bar, they stay in "check and write the Report, never ask" mode. If rule 4b (unfinished run) fails its bar, unfinished runs are marked partial without asking. Tier 3 of the landing rule is removed unless it rescues one in five of the remaining misses with zero control hits.
 
 ## Slice 4. No command line: Loom drives a model function, and LangChain
 
@@ -71,7 +71,7 @@ Three rules for the whole sequence:
 | Experience [3] | notebook display, `save` |
 | Records | temporary-folder fallback when no project is given |
 
-**Pass bar:** conformance levels 1 to 3 pass for LangChain with a scripted model. A real small model completes a quick brief through `research()` and searches again after an audit in at least 8 of 10 runs. A real model in a LangChain agent with its own search tool and no Loom tools ends, after at most two asks, with evidence on at least half its sourced sentences. Search recall: merged known-item recall in the top ten at least 90% on 40 queries; a provider adding under two points is removed.
+**Pass bar:** conformance levels 0 to 3 pass for LangChain with a scripted model, including a fetch made inside a deepagents subagent. A retriever over five private files gives located quotes with no `describe`. A real small model completes a quick brief through `research()` and searches again after an audit in at least 8 of 10 runs. A real model in a LangChain agent with its own search tool and no Loom tools ends, after at most two asks, with evidence on at least half its sourced sentences. Search recall: merged known-item recall in the top ten at least 90% on 40 queries; a provider adding under two points is removed.
 
 **Stop or rethink:** if small models break the text-action form in more than 2 of 10 runs after one retry, `research()` is documented as needing a mid-size model and the form is simplified before anything else is added to it. If the LangChain agent stays under half after two asks, the claim there drops to "records and checks; does not improve citing". If no model calls `<name>_check` unprompted on an MCP-only host, the claim there drops to "available".
 
@@ -81,11 +81,11 @@ Three rules for the whole sequence:
 
 | Component | Needs |
 |---|---|
-| Engine [3] | step 0 of the test: 5 tasks, arms 1 (bare agent), 2 (Loom loop), 4 (another research agent); cost and tool calls per report, per sub-question |
+| Engine [3] | step 0 of the test: 5 tasks, arms 1 (bare agent), 2 (Loom loop), 4 (hyperresearch, run locally, and one more research agent if the cost allows); cost and tool calls per report, per sub-question |
 | Experience [4, 6a] | the app's first four screens (runs, run in progress, report, check a report), using the page's own renderer; bundled demo, clip, README top; `export` with the left-out list and the privacy test |
 | Records [3, 4] | run listing, `changes`, worktree discovery; verify, prune, delete, scrub, report digest |
 
-**Pass bar:** a run started in Claude Code appears in the app and updates within 3 seconds, with no project setting changed; demo page in under 15 seconds from one command on a clean machine. Export of a fixture seeded with a secret, a home path and a shell command contains none of them. Step 0 yields budgets for the test and a measured tool-call count per sub-question to replace the 15-call guess. Five first users, unaided: at least three reach a click on a passage within two minutes.
+**Pass bar:** a run started in Claude Code appears in the app and updates within 3 seconds, with no project setting changed; demo page in under 15 seconds from one command on a clean machine. At least 8 of 10 notes left in the app reach the agent's next round. One public recorded report, with its measured time and cost, is linked above the install line. Export works as HTML, Markdown and BibTeX. Export of a fixture seeded with a secret, a home path and a shell command contains none of them. Step 0 yields budgets for the test and a measured tool-call count per sub-question to replace the 15-call guess. Five first users, unaided: at least three reach a click on a passage within two minutes.
 
 **Stop or rethink:** Experience's test: if fewer than three of five reach a passage, or none sends the page on or asks to keep the tool, the first minute is redone before more is built. Nothing about research quality is concluded from 5 tasks. The one-day demand test, if the owner wants it, runs here.
 
@@ -115,7 +115,7 @@ Three rules for the whole sequence:
 | Sources | per-run block list |
 | Others | nothing new |
 
-**Pass bar:** the run completes and is published whatever it shows. The design sees gaps of about 9 to 10 points only.
+**Pass bar:** the run completes and every run is published whatever it shows, for all runs and separately for those that followed the loop; the all-runs figure decides. Model calls made inside any tool count towards the budget. The design sees gaps of about 9 to 10 points only.
 
 **Stop or rethink:** the engine's drop rule. If arm 2 is not ahead of arm 1 and the own items show no difference, run all 129 tasks (about 5 points) before deciding; if still not ahead, the engine is not improving research: ship Proof plus a thin prompt, say reports are better proven, not better, and skip slices 9 and 10 except paper-against-code. If arm 2 trails another research agent, copy the difference before adding anything.
 
@@ -140,9 +140,9 @@ Three rules for the whole sequence:
 
 | Component | Needs |
 |---|---|
-| Sources [6] | identity bake-off (`identity-120`), existence, match, retraction |
+| Sources [6] | identity bake-off (`identity-120`), existence, match (retraction moved to slice 3) |
 | Engine [6] | `fit.py`, review pass, each as an added arm on the slice 7 tasks |
-| Experience | retraction badge, fit line |
+| Experience | fit line |
 
 **Pass bar:** `identity-120`: zero `no_record` under any injected failure; zero `retracted` on the corrections-only set; at least 19 of 20 retractions and 19 of 20 invented identifiers caught. Fit: two people label 40 sources; agreement between them and with the model is reported.
 
@@ -159,7 +159,7 @@ Three rules for the whole sequence:
 | Harnesses | branch tagging of Events where the host allows it |
 | Experience | branch list on the run screen; `paper_vs_code` block only if slice 6 passed |
 
-**Pass bar:** one real example of each kind; the SciCoQA sample, both directions against one. Arm 3 against arm 2 at equal cost.
+**Pass bar:** result numbers: 40 from two real result sets, half altered; no altered value passes and at least 90% of true ones match. Screening counts equal the stored decisions. One real example of each kind; the SciCoQA sample, both directions against one. Arm 3 against arm 2 at equal cost.
 
 **Stop or rethink:** if arm 3 does not beat arm 2, splitting is removed from `brief` and kept only for `paper_vs_code`, where the evidence for separation is strongest (64.1 against 80.4 recall).
 
@@ -191,7 +191,7 @@ Three rules for the whole sequence:
 
 ## Slices 13 and 14. Replication and experiments
 
-Defined in `skills-and-features.md`, after launch. The same file adds to earlier slices: slice 2 keeps all ten skills, swapping, several goals and resuming working; slice 5 adds a one-source summary; slice 10 adds checked paper drafts, paper critique, responses to reviewers and screening records.
+Defined in `skills-and-features.md`, after launch. 14 is three parts: 14a runs one command and records it and does not need 13; 14b is one replication and needs 13; 14c is the change, measure, keep loop. The same file adds to earlier slices: slice 2 keeps all ten skills, swapping, several goals and resuming working; slice 5 adds a one-source summary; slice 10 adds checked paper drafts, paper critique, responses to reviewers and screening records.
 
 ## What is deliberately late, and why
 

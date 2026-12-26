@@ -8,7 +8,7 @@ Status: proposed. Nothing in this plan is built, and nothing will be until it is
 
 **Who it is for first.** People who let an agent do research that goes out under their own name: research engineers, graduate students, analysts. Next, developers building research agents.
 
-**What makes it different.** Other tools research, and others check citations. Here one check does both jobs: it tells the agent what to research next, and it marks up the finished report.
+**What makes it different.** Other tools also research and check citations, some inside the same agents. We did not find these four together in the 16 projects we [compared](comparison.md): the check does not depend on the agent remembering to run it, each sentence is checked against the source it cites, the gaps choose the next search, and the page says why something could not be checked. None of this is built yet.
 
 **What it will not claim.** That a report is true. Code can show that quoted words are in a source. Whether they support the sentence is a judgement, so it is shown as an opinion or left to you.
 
@@ -78,6 +78,7 @@ They all stay, under the same names, and you can still swap any of them for your
 | Not located in the text retrieved | Loom read all the text it had and did not see the words. Not an accusation |
 | Could not check | Blocked, unreadable or offline, with the reason |
 | No evidence given | The writer cited nothing |
+| Cites a source, but not which words | There is a link and no quote. The closest passage is shown |
 | Sources disagree | Both passages, side by side |
 
 Nothing is called "verified" and there is no overall score.
@@ -90,18 +91,18 @@ Every step ends with something usable, a test it must pass, and a reason to stop
 |---|---|---|
 | 1 | A checker that stops wrongly accusing real quotes | An altered quote still gets through |
 | 2 | **Real research in Claude Code, with its page.** All ten skills still work and can be swapped | Fewer than 40% of key sentences carry evidence |
-| 3 | Quotes found inside linked PDFs; the agent is asked to fix gaps | More than a quarter of real quotes cannot be located or checked |
+| 3 | Quotes found inside linked PDFs; retraction warnings; the agent is asked to fix gaps, and asked once if it stops before the research is done | More than a quarter of real quotes cannot be located or checked |
 | 4 | **LangChain, plain Python and MCP** | Small models cannot follow the loop |
-| 5 | **A small app, a demo and a shareable file**; a summary of one paper | Fewer than 3 of 5 new users reach a source in two minutes |
+| 5 | **A small app where you can steer a run, a demo and a shareable file**; a summary of one paper | Fewer than 3 of 5 new users reach a source in two minutes |
 | 6 | Disagreements side by side; comparison table | Agents choose poor layouts |
 | 7 | **A published test: Loom against a plain agent and another research agent, at equal cost** | Loom is not ahead of the plain agent |
 | 8 | A reviewer's opinion on whether the source covers the sentence | It is wrong too often |
-| 9 | Retraction warnings; does the study's method fit your question | People cannot agree on fit |
-| 10 | Parallel researchers, literature review, paper against code, checked paper drafts, critique of a paper | Splitting does not beat one loop |
+| 9 | Invented references caught; does the study's method fit your question | People cannot agree on fit |
+| 10 | Parallel researchers, literature review, paper against code, checked paper drafts with result numbers recomputed, critique of a paper | Splitting does not beat one loop |
 | 11 | Codex, and old Loom projects | A harness fails the shared test |
 | 12 | The rest of the app, packaging, launch | |
 | 13 | Replication plans and training recipes, nothing run | No better than a plain agent's plan |
-| 14 | Running experiments, with your approval and a spending cap | Step 13 did not pass |
+| 14 | Running experiments in isolation, with your approval | Runs cannot be isolated, or numbers do not trace to outputs |
 
 A small public trial could follow step 5. A claim about better research has to wait for step 7, and "works with any harness" for step 11.
 
@@ -110,7 +111,7 @@ A small public trial could follow step 5. A claim about better research has to w
 ## What is known, and what is a guess
 
 **Measured by us, on small tests:**
-- With the repaired rules, 125 of 130 real quotes on fresh pages were located and 3 were missed. 1 of 342 altered or invented quotes was accepted.
+- With the repaired rules, 125 of 130 real quotes on fresh pages were located and 3 were missed. 1 of 342 altered or invented quotes was accepted, but that set held no clipped numbers, signs or units. On 7 of those the checker accepted all 7. Step 1 has to fix that.
 - One added sentence in the prompt got agents to write footnotes in 6 of 6 runs.
 - Asking the agent to fix a bad report worked once in Claude Code.
 
@@ -138,4 +139,4 @@ Only 1, 2 and 9 matter before step 2. Defaults taken without asking are listed a
 
 ## The detail
 
-[Skills and features](skills-and-features.md) · [Shared records and states](records.md) · [Decisions and conflicts settled](decisions.md) · [Build order](build-order.md) · [Evidence](evidence/)
+[Skills and features](skills-and-features.md) · [Comparison with 16 projects](comparison.md) · [Shared records and states](records.md) · [Decisions and conflicts settled](decisions.md) · [Build order](build-order.md) · [Evidence](evidence/)

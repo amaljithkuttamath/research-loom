@@ -69,7 +69,7 @@ Text comes from `sources.text()`: one faithful text plus structure (parts, marke
 | Citation markers | 6 / 3 | A marker span may be skipped **in the source text only**. A marker typed in the quote must match as written. This keeps the gain and removes the trial's one accepted altered twin ([74] changed to [77]) **[untested until the re-run]** |
 | Other versions and linked copies | 1 / 4; unchecked rises 18 to 26 and 2 to 6 | Search order below |
 
-- **Normalising, applied to both sides:** NFKC, quote, dash and zero-width folding, case-insensitive. Numbers are delimited tokens so "5 mg" cannot match inside "15 mg" and `1,000` equals `1000` (claimcite `_NUMBER`, `_splits_number`, `_splits_word`). The quote first passes through Records' redaction, or a quote containing a redacted pattern could never match.
+- **Normalising, applied to both sides:** NFC plus a fixed list of ligatures (not NFKC, which turns 10⁶ into 106), quote, dash and zero-width folding, case-insensitive except for units (mm is not mM). Superscripts stay distinct. Spaces are ignored, except between two digits, where only a thousands space (1 000) may be. **A match may not cut off a sign, decimal, percent, inequality or exponent** next to the quoted words. [Tested on the frozen checker: it accepted 7 of 7 such changes, for example "5 g" from "1.5 g" and "40" from "40%". The new rule is untested.] Numbers are delimited tokens so "5 mg" cannot match inside "15 mg" and `1,000` equals `1000` (claimcite `_NUMBER`, `_splits_number`, `_splits_word`). The quote first passes through Records' redaction, or a quote containing a redacted pattern could never match.
 - **Tiers** on the evidence row: `exact`, `normalised`, `elided` (VBC's classes). **No fuzzy pass.** Similarity is used only to tell `wording_differs` from `not_located` and to show the closest text (linkml's rule: fuzzy for suggestions, never for validation; F3 shows fuzzy repair can swap in a different quote).
 - **Search order:** (1) verbatim text an Event shows the agent received for that address (a harness copy); (2) Sources' own snapshot of the cited address; (3) `copies(scope="linked")`: PDFs the cited page declares or links, one hop; (4) `copies(scope="same_work")`: other versions; (5) every other source the run holds. The `where` on a located row follows from which text matched (`records.md` 4.1). A hit only at (5) is `other_source`. All links in a footnote are tried before giving up (the trial's wrong-link fault). Text with fidelity `ai_summary` never counts.
 - **A miss means absence only where every part searched is `full`.** One PDF page without text gives `could_not_check: image_only (p. 7)` [tested: this caused the trial's false "not found"]. A landing page whose linked PDF was not read gives `could_not_check: linked_document_not_read`. Any HTTP failure is `could_not_check`.
@@ -82,7 +82,7 @@ Values and their wording: `records.md` 4.1 and 4.3.
 
 ### 3.3 Coverage: what code can say (`cover.py`)
 
-Before any model: every number in the sentence (years included) is looked for in the cited passages with the same number rules. Missing ones produce a `numbers_in_passage` Check: "Not in the passage: 37.1%". It is not called wrong; it may be derived. This targets the commonest cause of partial support, an added detail [paper F1]. False-alarm rate on rounded, spelled-out and computed numbers is **[untested]** and is measured in section 7.
+Before any model: every number in the sentence (years included) is looked for in the cited passages with the same number rules. Missing ones produce a `numbers_in_passage` Check: "Not in the passage: 37.1%". It is not called wrong; it may be derived. This targets the commonest cause of partial support, an added detail [paper F1]. Rounded and spelled-out numbers match ("about 16" for 15.8, "two hours" for 120 minutes), and a number found in nothing this run read is reported more strongly than one missing only from the cited passage. False-alarm rate on rounded, spelled-out and computed numbers is **[untested]** and is measured in section 7.
 
 ### 3.4 Reviewer and the evidence loop (`reviewer.py`, `find.py`, `loop.py`)
 
@@ -94,7 +94,7 @@ points: [{claim_words, kind (who|what|number|direction|group|comparison|strength
           status (covered|not_covered|contradicted), passage_id, passage_words}]
 unclear: bool, why
 ```
-Code then checks every `claim_words` is a substring of the sentence and every `passage_words` is located in that passage by the matcher. A point whose quoted words are not there becomes `not_covered`. **Code derives the value** from the points: all covered = `supported`; some = `partly`; none = `not_supported_here`; any contradicted = `contradicted`; `unclear` passes through. Uncovered words are exactly the surviving `claim_words` of non-covered points, so the page can underline them. The sentence is reviewed whole and never split into free-standing fragments [paper E].
+Code then checks every `claim_words` is a substring of the sentence and every `passage_words` is located in that passage by the matcher. A point whose quoted words are not there becomes `not_covered`. **Code derives the value** from the points: all covered = `supported`; some = `partly`; none = `not_supported_here`; any contradicted = `contradicted`; `unclear` passes through. **The points must account for the whole sentence:** code lists content words and numbers that no point mentions; if any remain the value cannot be `supported`, and the page says "the reviewer did not address: ...". Uncovered words are exactly the surviving `claim_words` of non-covered points, so the page can underline them. The sentence is reviewed whole and never split into free-standing fragments [paper E].
 
 **Loop**, for any sentence that is bare, `partly`, `not_supported_here`, or has a missing number:
 1. *Finder, scope A: what the agent was shown.* Code ranks passages (BM25 in the standard library, query = uncovered words plus the sentence; cited passages' neighbours first, since missing detail is usually adjacent [paper F7]), top 8. A finder call returns passage **aliases only**, and may return none.
@@ -125,7 +125,7 @@ The whole table is `records.md` section 4, and `proof.LABELS` is its content in 
 | Claude Code, Codex | a `<name>-reviewer` subagent with fresh context works through `<name> review-tasks` and `<name> submit-review` as an engine step (`review`). Each task carries its complete prompt. A hook cannot run a model | code results only |
 | MCP-only host | only if the server was started with `--reviewer`. `review_tasks` and `submit_review` are not MCP tools: the writing model never reviews itself in its own context | code results only |
 
-Every opinion records model, version, prompt version, passage hashes and `same_model_as_writer`. **No model at all** still gives: every sentence's state, located quotes, shown-to-agent, number checks, closest passage by shared words ("nobody has reviewed this"), and the header line "Support was not reviewed: no reviewer model was configured".
+Every opinion records model, version, prompt version, passage hashes and `reviewer_relation` (same model, same family, other family, unknown). **No model at all** still gives: every sentence's state, located quotes, shown-to-agent, number checks, closest passage by shared words ("nobody has reviewed this"), and the header line "Support was not reviewed: no reviewer model was configured".
 
 ### 3.7 Outside reports
 
@@ -193,7 +193,7 @@ The earlier plan listed ten things `evidence/evidence-checker.md` had to decide.
 
 | # | Question | Result | Choice |
 |---|---|---|---|
-| 1 | False "located" on altered twins | 1 of 342 accepted, from stripping markers on both sides | Markers skippable on the text side only (3.2); re-run must show zero |
+| 1 | False "located" on altered twins | 1 of 342 accepted, from stripping markers on both sides. That set held no clipped numbers, signs or units; 7 of 7 of those were accepted | Markers skippable on the text side only (3.2); re-run must show zero |
 | 2 | Misses on genuine quotes with complete text | 1 of 153 (tuned set), 3 of 130 (fresh set) | No "not found" verdict at all; neutral `not_located` |
 | 3 | Threshold between altered and absent | 30% overlap of five-word runs: 222/258 altered, 0/57 invented, 0/7 landing | Used, marked as fitted after the fact |
 | 4 | Short quotes | Five-word floor rejected genuine quotes | Three words when a source is cited; untested |

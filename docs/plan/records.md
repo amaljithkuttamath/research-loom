@@ -59,7 +59,7 @@ Fields marked (code) are set by code even on a record a model proposed.
 
 - `id`: `s-` + 16 hex of sha256(canonical address, text hash). Shown to agents and readers only by alias (`S3`).
 - `key`: canonical address or work identity; two versions of one page share it
-- `kind`: `page | paper | file | code`
+- `kind`: `page | paper | file | code | result` (`result`: a CSV, TSV or JSON file of the author's own results)
 - `origin`: `loom_fetch | harness_event | user_file | registry`
 - `route`: `cited | same_work | linked_declared | linked_anchor`; `via_source_id` for the last three
 - `relation` (when `route` is `same_work`): `same_version_other_format | other_version`
@@ -69,7 +69,7 @@ Fields marked (code) are set by code even on a record a model proposed.
 - `fetch`: `{status, http_code, content_type, bytes, truncated, redirects, guard: pinned | proxy, at}`
 - `existence`: `{state: found | no_record | could_not_check | not_applicable, strength: identifier_unregistered | no_title_match, asked: [{registry, result, at}]}`
 - `match`: `{state: same | differs | unknown, fields}`
-- `retraction`: `{state: retracted | none_recorded | could_not_check | not_applicable, notices: [{type, address, date, source}], checked_at}`
+- `retraction`: `{state: retracted | concern | none_recorded | could_not_check | not_applicable, notices: [{type, address, date, source}], checked_at}`
 
 Replaces `exists`, `retracted`, `reason` in the old brief.
 
@@ -86,10 +86,20 @@ Replaces `exists`, `retracted`, `reason` in the old brief.
 - `P<n>` for a Passage, `S<n>` for a Source, numbered per run in the order first handed to an agent or matched by Proof. The counter lives in Records' key-value store under its lock.
 - Agents, prompts, reports and the page use aliases only. Stored records hold the full id. An alias that does not resolve in its run is the state `unknown_id`.
 
-### Candidate (not stored on its own)
-`address, work_ids, title, authors, year, snippet, provider`
+### Screening (literature reviews; proposed by a model, or set by a person)
+`run_id, work_id, stage: title_abstract | full_text, decision: include | exclude | undecided, reason, by`
 
-A search hit. It lives inside the Event of the search that returned it. It is never a Source and its snippet never becomes a Passage. `fetch(address)` turns it into a Source.
+Screening counts are derived from these records. "Undecided" and "full text not obtained" are shown.
+
+### Note (written by a person)
+`id, run_id, text, about, state: waiting | delivered, at`
+
+Steering: "also look at...", "skip this source", "stop and write up".
+
+### Candidate (not stored on its own)
+`address | ref, work_ids, title, authors, year, snippet, text, provider`
+
+A search hit. It lives inside the Event of the search that returned it. Its snippet never becomes a Passage. `fetch(address)` turns it into a Source. If the search function declares full `text` (a private document store, for example), that text becomes a Source with `origin: harness_event`, and the page says "supplied by the app, not independently opened". Length never decides whether an item is full text.
 
 ### Event (written by adapters and by Loom's own tools)
 `id, session_id, agent_id, call_id, run_id, branch_id, turn_id, harness, tool, role, origin, locator, final_address, status, http_code, fidelity, text_sha256, summary_sha256, shown_chars, source_chars, links, candidates, imported, at`
@@ -108,7 +118,7 @@ A search hit. It lives inside the Event of the search that returned it. It is ne
 - `span` (code): `{start, end}` in the report markdown
 - `kind`: `from_source | conclusion | background`; `declared_kind_by`: `writer | code`. A sentence with no marker and no evidence is `from_source` with state `no_evidence`; it is never silently treated as background.
 - `section` (code): heading path. `sub_question_id` (code): taken from a heading that carries a sub-question id (`## Q2 ...`). `key` (code): true for sentences under the `Answer` heading.
-- `evidence`: only what the writer supplied, `[{n, route: cited_id | typed_quote, passage_id, start, end, quote, cited_address, tier: exact | normalised | elided}]`. `passage_id`, `start`, `end`, `tier` are filled by Proof when the row is located.
+- `evidence`: only what the writer supplied. For a result number, `{n, route: result_value, source_id, selector, calculation, unit, stated_value}`, recomputed by code. Otherwise `[{n, route: cited_id | typed_quote | address_only, passage_id, start, end, quote, cited_address, tier: exact | normalised | elided}]`. `passage_id`, `start`, `end`, `tier` are filled by Proof when the row is located.
 - `from_claims`: ids, for a conclusion
 - `legacy`: `{old_status, old_by}` on migrated claims only (section 4.6)
 - Replaces `passage_ids` in the old brief (derive it from `evidence`).
@@ -117,7 +127,7 @@ A search hit. It lives inside the Event of the search that returned it. It is ne
 `id, subject_id, subject_rev, kind, result, value, reason_code, passage_ids, evidence_n, points, other_id, note, checker, model, by, at`
 
 - `result`: `pass | fail | could_not_check`. A coarse sorting key for code (what blocks, what is listed first). **It is never displayed.** Display comes only from `(kind, value, reason_code)` through the tables in section 4.
-- `checker` (code Checks): `{name, version}`. `model` (opinions): `{name, version, prompt_version, scorecard_id, same_model_as_writer}`.
+- `checker` (code Checks): `{name, version}`. `model` (opinions): `{name, version, prompt_version, scorecard_id, reviewer_relation: same_model | same_family | other_family | unknown}`.
 - `points` (support opinions): `[{claim_words, kind, status: covered | not_covered | contradicted, passage_id, passage_words}]`
 - Checks are never replaced: the current one per `(subject, kind, by, evidence_n)` is the latest; a Check of revision 1 is not shown for revision 2.
 - Kinds and values: section 4.
@@ -195,7 +205,9 @@ There is no "not found" verdict anywhere. `not_located` is neutral in tone (neve
 
 | `state` | Condition | Reader sees |
 |---|---|---|
-| `no_evidence` | `from_source`, writer supplied no quote and no ID | "No evidence given" |
+| `no_evidence` | `from_source`, writer supplied no quote, no ID and no address | "No evidence given" |
+| `source_only` | `from_source`, an address is cited but no words from it | "Cites a source, but not which words", with the closest passage |
+| `pending` | Marked `[pending]` in a paper run | "Result pending". A stated gap, never asked about |
 | the weakest of its evidence rows | `from_source` with evidence. Order, weakest first: `unknown_id`, `never_shown`, `not_located`, `other_source`, `wording_differs`, `could_not_check`, `located` | the row's wording |
 | `conclusion` | Marked `[from ...]` and the references resolve | "Conclusion: drawn by the writer from these sentences", plus the weakest state among them |
 | `conclusion_unresolved` | Marked as a conclusion, a reference does not resolve | "Conclusion with a missing reference" |
@@ -235,8 +247,10 @@ Code (never change the claim state; shown as marks or panel lines):
 | Kind | Subject | Values | Reader sees |
 |---|---|---|---|
 | `shown_to_agent` | evidence row | `shown` (the located words are in verbatim Event text of this run), `summary_only`, `snippet_only`, `not_shown`, `no_record` (capture off, or hooks never ran) | "Shown to the agent" / "The agent's tool gave it a model-written summary of this source, not its text" / "The agent saw only a search-result snippet of this source" / "Not in what the agent was shown" / "No record of what the agent was shown" |
+| `value_recomputed` | evidence row | pass, fail with the file's value, `could_not_check` | "Matches the stored result file" / "Differs: the file gives X" / "Could not recompute". Agreement with the author's file, not proof the data are true |
+| `removed_unresolved` | sentence of an earlier draft | listed when a sentence with an open loose end was deleted | "Removed without being resolved"; never blocks finishing |
 | `numbers_in_passage` | claim | pass, or fail with the numbers | "Not in the passage: 37.1%" (never "wrong") |
-| `single_source` | key claim | fail when neither two independent sources nor a primary record | "Single source" (with: "copies of one article on different sites cannot be told apart") |
+| `single_source` | key claim | fail when neither two independent sources nor a primary record | "Single source" (with: "copies of one article on different sites may be counted twice", until the slice 6 trial of merging copies passes) |
 | `disputed` | claim | fail while any passage in its evidence is one side of an open `disagreement` | "Sources disagree", both passages at equal weight |
 | `dispute_placement` | claim | fail when a disputed claim is not under the "Sources disagree" heading | loose end only |
 | `unanswered` | sub-question | fail, with what was tried | "Not answered" |
@@ -265,9 +279,9 @@ Person: kind `mark`, shown as "You marked this ...". A person's mark on a `disag
 
 ### 4.5 Loose ends
 
-`proof.loose_ends(view)` is the only builder. It lists every claim whose state is not `located`, `conclusion` or `background`, plus every current Check with `result` other than `pass` among the kinds of 4.4. The engine adds its facts by writing Checks, never by keeping a second list. `status`, the Stop rules and the page all read this one list.
+`proof.loose_ends(view)` is the only builder. It lists every claim whose state is not `located`, `conclusion`, `background` or `pending`, plus every current Check with `result` other than `pass` among the kinds of 4.4. The engine adds its facts by writing Checks, never by keeping a second list. `status`, the Stop rules and the page all read this one list.
 
-`fixable` is true for: `no_evidence`, `wording_differs`, `other_source`, `not_located`, `unknown_id`, `never_shown`, `conclusion_unresolved`, `dispute_placement`, an invalid layout. It is false for every `could_not_check`, for opinions, and for research gaps (`unanswered`, `unchallenged`, `single_source`, `branch_incomplete`), which need more research, not a text fix. Only fixable items can make a harness ask again.
+`fixable` is true for: `no_evidence`, `source_only`, `wording_differs`, `other_source`, `not_located`, `unknown_id`, `never_shown`, `conclusion_unresolved`, `dispute_placement`, an invalid layout. It is false for every `could_not_check`, for opinions, and for research gaps (`unanswered`, `unchallenged`, `single_source`, `branch_incomplete`), which need more research, not a text fix. Only fixable items, or an unfinished run (`05-harnesses.md` 3.1 rule 4b), can make a harness ask again.
 
 The four kinds of gap a reader must be able to tell apart: no evidence given (`no_evidence`); cited but never opened by the agent (`shown_to_agent: not_shown`, `summary_only` or `snippet_only`); opened and the words or the support are not there (`not_located`, `wording_differs`, opinion `not_supported_here`); could not check. Whether readers understand four labels is untested.
 
@@ -277,7 +291,7 @@ An old claim the writing agent marked "supported" or "verified" becomes a Claim 
 
 ### 4.7 Counts and the headline
 
-`Report.counts`: `{sentences, with_evidence, no_evidence, conclusions, background, rows: {total, located, wording_differs, other_source, not_located, id_errors, could_not_check}, opinions: {reviewed, supported, partly, not_supported_here, contradicted, unclear} | null, shown: {shown, summary_only, snippet_only, not_shown, no_record}}`
+`Report.counts`: `{sentences, with_evidence, no_evidence, source_only, pending, conclusions, background, rows: {total, located, wording_differs, other_source, not_located, id_errors, could_not_check}, opinions: {reviewed, supported, partly, not_supported_here, contradicted, unclear} | null, shown: {shown, summary_only, snippet_only, not_shown, no_record}}`
 
 The headline counts quotes and cited passages (evidence rows), not claims: "52 quotes and cited passages: 44 located, 2 with different wording, 1 not located in the text retrieved, 5 could not be checked. 9 sentences give no evidence." Opinions get a separate line, or "Support was not reviewed: no reviewer model was configured". No single score.
 
@@ -293,7 +307,7 @@ The headline counts quotes and cited passages (evidence rows), not claims: "52 q
 |---|---|
 | `brief`, `literature_review` | frame → plan → answer → [audit → research]* → fit → write → review → check |
 | `paper_vs_code` | frame → plan → research (two directions) → audit → write → review → check |
-| `paper` | outline → draft → review → check, from a finished brief |
+| `paper` | outline → you confirm → draft → check → review → [revise → check], at most twice. Starts from a brief, result files or an existing manuscript |
 | `check_only` | check |
 
 `guide(stage)` accepts these eleven names plus `paper-code`, and returns the text of the skill chosen for that stage. The layout is chosen in `write`. The ten skills keep their names; `skills-and-features.md` maps them to stages.
@@ -315,6 +329,7 @@ status(run_id=None, project=".", *, plan=None, draft=None, notes=None, layout=No
 guide(stage) -> GuideText                                                  # served by 5 from files owned by 1
 research(question, model, kind="brief", project=".", *, depth="auto", budget=None, answers=None,
          split="auto", parallel=1, search=None, reviewer=None, on_event=None) -> Report
+         # model may also be {"default": fn, "write": fn}
          # model, reviewer: Callable[[str], str]; search: Callable[[str, int], list[dict]]
 
 # sources (owner: 2)
@@ -331,9 +346,11 @@ report(run_id=None, markdown=None, path=None, project=".", *, layout=None,
 review_tasks(run_id, limit=None) -> list[ReviewTask]
 submit_review(task_id, output, model_info) -> Check                        # always by=model; no `by` argument exists
 mark(subject_id, value, note=None) -> Check                                # by=person; CLI and local app only
+note(run_id, text, about=None) -> Note                                     # by=person; CLI and local app only
+amend(claim_id, evidence) -> Claim                                         # by=person; code rechecks it
 
 # view and upkeep (owners: 6, 4)
-export(run_id=None, path=None, mode="share") -> ExportSummary
+export(run_id=None, path=None, mode="share", format="html") -> ExportSummary   # html | md | bib
 serve(project=".", port=0, open_browser=True) -> str
 demo(open_browser=True) -> Path
 migrate(project=".") -> MigrationReport
@@ -365,7 +382,7 @@ Which skin shows what:
 | `check`, `report` | yes | yes | yes (`reviewer` only from server start-up) | middleware, check node, tools |
 | `research` | yes | `<name> "question" --model` | no | yes |
 | `review_tasks`, `submit_review` | yes | yes | no | no (pass `reviewer=`) |
-| `mark` | yes | yes | no | no |
+| `mark`, `note`, `amend` | yes | yes | no | no |
 | `init`, `consent`, `doctor`, `export`, `serve`, `demo`, `migrate`, `purge`, `install`, `import_trace` | yes | yes | no | no |
 | `record_event` | adapters | `<name> hook <harness>` | no | middleware, callback |
 
@@ -389,6 +406,7 @@ Rules, all checked by code:
 0. `for_markdown_sha256` matches the report being rendered. A layout written for an earlier draft is invalid, because `C<n>` numbers shift when sentences are added.
 1. Every `C<n>` exists in the report, and every claim appears in at least one block (`"rest": true` takes all claims not placed elsewhere).
 2. A disputed claim and a claim citing the other side, where the report has one, appear in the same block (in a table: the same row).
+2b. **Slice 6 trial:** a cell may be `{"claim": "C7", "show": "0.073 standard deviations"}`. `show` must be an exact run of words from that claim; a click opens the full sentence. Kept only if readers are faster, make no more errors, and no clip misleads (it can lose "no" or "only").
 3. Titles, column names and row labels are plain text written by the agent, shown as layout text with no state. Cell content is claim text taken from the report; an agent cannot write passage text, a state or a mark.
 4. The loose-ends list, the state marks and click-to-passage are added by code in every layout and cannot be removed.
 

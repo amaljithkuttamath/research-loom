@@ -143,7 +143,7 @@ Four states each, never merged:
 
 - **Existence.** `found` (which registry). `no_record` with a strength: `identifier_unregistered` (the DOI resolver answered that the handle does not exist, or arXiv or PubMed returned no entry for a well-formed ID) or `no_title_match` (a title search in the named registries returned nothing; shown as "No record found in Crossref or OpenAlex", never "does not exist": books, grey literature and non-English work are often absent). `could_not_check` (any registry needed for the answer failed, was rate-limited or offline). `not_applicable` (an ordinary web page with no identifier; that the page opened is a fetch fact and is shown as one).
 - **Match.** Whether the identifier's registry record is the work the reference names (title, year within one, author surname). A real DOI attached to a different paper is `differs`, with fields.
-- **Retraction.** `retracted` (notice address, date, and whether the source is the publisher or Retraction Watch; Crossref marks this in `source`, with the notice DOI in `updated-by` **[docs: crossref.org/documentation/retrieve-metadata/retraction-watch/]**). `none_recorded`, worded "No retraction recorded in Crossref as of <date>", never "not retracted". `could_not_check`. `not_applicable`. Corrections and expressions of concern are listed in `notices` and do not set the state. Status older than 30 days is looked up again when a report is checked.
+- **Retraction.** `retracted` (notice address, date, and whether the source is the publisher or Retraction Watch; Crossref marks this in `source`, with the notice DOI in `updated-by` **[docs: crossref.org/documentation/retrieve-metadata/retraction-watch/]**). `none_recorded`, worded "No retraction recorded in Crossref as of <date>", never "not retracted". `could_not_check`. `not_applicable`. An expression of concern sets the state `concern`, with its own badge; corrections are listed in `notices`. Coverage of notices before 2010 is weak, and the page says so. Status older than 30 days is looked up again when a report is checked.
 
 **claimcite: use, borrow or write.** What reading shows: MIT, standard library only, 8,600 lines in 20 modules. `sources.Lookup` takes an injected `http` callable and already keeps three outcomes apart (`Record`, `None`, `LookupFailed`). Its `net.py` validates a host's address and then lets `urlopen` resolve the name again, so the check and the connection can differ; it does not read PDFs; its cache lives in the user's home folder, outside Records' retention and deletion rules; its matching and reporting duplicate Proof.
 
@@ -167,11 +167,14 @@ Three arms: (A) claimcite vendored whole and driven through `Lookup(http=...)` w
 
 ### 3.8 Search (decision 8)
 
-One provider interface; results are `Candidate`s, never evidence. A snippet never becomes a Passage; an abstract from a registry may, as `extent: abstract`.
+One provider interface; results are `Candidate`s. A search function returns dicts with `address` or `ref`, `title`, `snippet` and optional full `text`; an item with `text` becomes a Source labelled as supplied by the app, and an item with only `ref` is never fetched. A snippet never becomes a Passage; an abstract from a registry may, as `extent: abstract`.
 
 - **Scholarly, built in, no key:** OpenAlex, Crossref bibliographic query, arXiv, Europe PMC. Keyless OpenAlex allows about 100 searches a day per network address at the documented prices, so `providers()` suggests a free key when the budget runs out and falls back to Crossref. Semantic Scholar is optional: its keyless pool is shared by all anonymous users **[docs: semanticscholar.org/product/api]**.
 - **Web search when the harness has its own tool:** the harness searches; the capture adapter already records result links as Events; `search.py` turns them into Candidates. Loom adds nothing and says nothing.
 - **Web search when it does not:** `register_search(name, fn)` in Python and LangChain (the same principle as the model function: the harness supplies it), or a configured provider key in the CLI and MCP server. With neither, `search(provider="web")` raises `missing_provider`, the engine is told at `start`, and the report header says "web search was not available; scholarly indexes only". Loom never scrapes a search engine's result page.
+- **Add-ons:** installed packages may register providers under an entry-point group (slice 11). Built-in names win; a broken add-on is reported in `providers()`, never silently replaced.
+- **Finding passages** (`read(find=)`): keyword ranking with a relative bar, so weak passages do not fill slots.
+- **Trial in slice 5:** `provider="held"` searches text this project already holds, labelled with the date read. Kept if ten follow-up questions need 20% fewer fetches with no loss of support.
 - Hosted search inside a model provider stays invisible, as plan 05 says.
 
 Which scholarly providers earn their place is **[untested]**: 40 known-item queries and 20 topic queries; merged known-item recall in the top ten of at least 90%; a provider adding under two points is removed.
@@ -244,7 +247,7 @@ The cross-component order is `build-order.md`. This component's parts, with the 
 3b. **Linked PDFs** (slice 3). Done when set L passes or tier 3 is removed.
 4. **Versions** (slice 3). arXiv and Europe PMC first; the other three only if the rescue count is above zero.
 5. **Search and passage reading for agents** (slice 4). Scholarly providers, `register_search`, the missing-provider path, aliases.
-6. **Identity** (slice 9). Bake-off, then existence, match, retraction.
+6. **Retraction lookup** (slice 3), by DOI through Crossref. **Identity** (slice 9): bake-off, then existence and match.
 7. **Citation chase, code sources** (slice 10).
 
 ## 9. Settled, and still open

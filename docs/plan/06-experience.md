@@ -53,6 +53,7 @@ Every research kind produces the same records and the same View. What varies is 
 | `wording_differs` | dashed underline, label "Wording differs" | the closest passage with the differing words marked on both sides |
 | `not_located`, `other_source` | dashed underline, neutral tone, label as worded | what was searched: which copies, how complete each was; for `other_source`, the source where the words are |
 | `no_evidence` | wavy underline, label "No evidence given" | "The writer cited nothing for this sentence", then any passage found afterwards, labelled as such |
+| `source_only` | dashed underline, label "Cites a source, but not which words" | the source, and the closest passage in it |
 | `unknown_id`, `never_shown` | wavy underline, label as worded | the alias as written |
 | `could_not_check` | dotted underline, neutral grey, never red | the reason wording, and which part of which source |
 | `conclusion`, `conclusion_unresolved` | double underline, label "Conclusion" | "The writer drew this from these sentences", listing them; clicking jumps to each; shows the weakest state among them |
@@ -66,12 +67,12 @@ The headline is `Report.counts` in words (`records.md` 4.7): quotes and cited pa
 
 `experience/page.html` and `page.py` are today's files, extended. The page renders the View through the validated layout. Kept: one file, no network (the `default-src 'none'` policy), light and dark, sticky panel on desktop, bottom sheet under 860px, 44px targets, focus ring, reduced motion, "Show problems only", "Copy summary". Added for phone: the source strip collapses to one summary row. Added for accessibility: every state has a text label and an underline style, never colour alone; each mark's accessible name ends with its state; closing the sheet returns focus to the sentence (missing today); a "next problem" key; a print style that turns passages into numbered endnotes; a no-script fallback that shows the report with endnotes.
 
-`experience/app.py` and `app.html`: a server from the standard library on 127.0.0.1, random port, one-time token in the address, read-only except export and purge. No build step, no Node. It serves the View as JSON and uses the same rendering script as the page, so there is one renderer.
+`experience/app.py` and `app.html`: a server from the standard library on 127.0.0.1, random port, one-time token in the address. It writes only as a person: note, mark, amend, export, purge. No build step, no Node. It serves the View as JSON and uses the same rendering script as the page, so there is one renderer.
 
 Screens, and the Records read calls each uses (`04-records.md` section 3; no others exist):
 
 1. **Runs.** List of runs with question, kind, date, state, counts. `store.runs()`.
-2. **Run in progress.** Stages, branches with goal and status, sources as they arrive, loose ends as they appear. `store.view(run_id)`, then `store.changes(cursor)` polled every 2 s.
+2. **Run in progress.** The working draft fills the page, labelled "Draft, still being checked", its sentences gaining marks as sources arrive. Progress is one line that opens into questions and sources, with a plain-words activity line made by code from Events. A box takes a note for the agent and shows "waiting for the agent" until it is delivered. The screen is a pure function of stored records, so reload, replay and the demo are one path. `store.view(run_id)`, then `store.changes(cursor)` polled every 2 s.
 3. **Report.** The page above, live. `build_view`, which uses `store.view` and `store.passages(ids, context=300)`.
 4. **Source.** Everything stored for one source: text, passages used, every sentence that cites it, what the agent was shown. `store.get`, `store.text`, `store.events(source_key=...)`.
 5. **Check a report.** Paste or drop markdown; makes a `check_only` run through the `check` operation. Code checks need no model.
@@ -82,7 +83,9 @@ Starting a research run from the app: shown only when component 5 has a model fu
 
 Local or hosted: local only. The only hosted thing is a static gallery of recorded reports on a pages site. No accounts, no upload service, no server of ours fetching for strangers (100 of 344 cloud fetches failed, and it would hold other people's reports).
 
-`experience/export.py` builds the shared file. `experience/demo/` holds one real recorded run and its rendered page, labelled with model, date and tool version.
+Look: rules, type and space. No cards around ordinary content; a raised surface means selected. A reviewer's opinion never underlines text. The current mockup breaks that last rule and is to be redrawn.
+
+`experience/export.py` builds the shared file, and exports Markdown and BibTeX with numbered source notes and the open gaps listed at the end. `experience/demo/` holds one real recorded run and its rendered page, labelled with model, date and tool version.
 
 ### The first minute
 
