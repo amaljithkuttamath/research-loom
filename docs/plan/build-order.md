@@ -195,6 +195,10 @@ Three rules for the whole sequence:
 
 Defined in `skills-and-features.md`, after launch. 14 is three parts: 14a runs one command and records it and does not need 13; 14b is one replication and needs 13; 14c is the change, measure, keep loop. The same file adds to earlier slices: slice 2 keeps all ten skills, swapping, several goals and resuming working; slice 5 adds a one-source summary; slice 10 adds checked paper drafts, paper critique, responses to reviewers and screening records.
 
+## After launch. An open way to read research
+
+The page and its data grow into an open format any reader can show: `open-reading.md`. Slice 5 prepares it by exporting passages in a standard form.
+
 ## What is deliberately late, and why
 
 - Reviewer opinions (slice 8) come after the research test (slice 7) because the code states are what the first users need, and the reviewer cannot be shown by default until `proof-200` exists, which needs real reports to draw from.
