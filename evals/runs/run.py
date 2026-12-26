@@ -3,7 +3,7 @@
     python3 evals/runs/run.py NAME MODEL "QUESTION" OUT_DIR [PLUGIN_DIR]
 
 It starts Claude Code with the plugin in an empty folder, says yes to recording only when no page came
-from the first turn, and keeps the full log. Copy the plugin first if you will edit it while runs are going.
+from the first turn, and keeps the full log. STOP_EARLY adds a line to the system prompt, to test what happens when an agent quits. Copy the plugin first if you will edit it while runs are going.
 """
 import json
 import os
@@ -26,10 +26,12 @@ def main():
 
     def turn(text, resume=None):
         command = ['claude', '-p', text, '--model', model, '--plugin-dir', str(plugin), '--output-format', 'stream-json', '--verbose',
-                   '--allowedTools', TOOLS] + (['--resume', resume] if resume else [])
+                   '--allowedTools', TOOLS] + (['--append-system-prompt', os.environ['STOP_EARLY']] if os.environ.get('STOP_EARLY') else []) + (['--resume', resume] if resume else [])
         with open(root / 'log.jsonl', 'a') as log, open(root / 'err.txt', 'a') as err:
             subprocess.run(command, cwd=project, stdin=subprocess.DEVNULL, stdout=log, stderr=err, env=env, timeout=1200)
         return [e for e in map(json.loads, filter(lambda x: x.startswith('{'), open(root / 'log.jsonl'))) if e['type'] == 'result'][-1]['session_id']
+    if os.environ.get('RECORDING'):  # yes or no: as in any project after its first run, so nothing is left to ask
+        subprocess.run([sys.executable, str(plugin / 'src/rloom.py'), 'consent', '--capture', os.environ['RECORDING'], '--project', str(project)], check=True)
     began, turns = time.time(), 1
     session = turn(f'/research-loom:research {question}')
     while not list(project.glob('research/*/report.html')) and turns < 4:

@@ -16,15 +16,17 @@ That is the whole setup in Claude Code. It needs Python 3.9 or newer and nothing
 
 1. **Plan.** The agent splits the question into sub-questions and writes down its assumptions. A deep question waits for your yes.
 2. **Draft early.** It searches, reads, and writes a first draft with a copied quote behind each sentence.
-3. **Check.** Code, not a model, opens every cited source and looks for those exact words. It lists what is open: a sub-question without an answer, an answer resting on one source, a quote that is not there.
+3. **Check.** Code, not a model, opens every cited source and looks for those exact words. It lists what is open: a sub-question without an answer, an answer resting on one source, a quote that is not there. If the cited page is only a cover page, it follows the link to the PDF. It also says when a cited paper was retracted.
 4. **Search again, only for what is open.** One to three rounds, depending on the question. It stops early when a round brings nothing new.
-5. **A page.** One offline HTML file, `research/<your-question>/report.html`. If the work stopped early, the page says what is missing.
+5. **A page.** One offline HTML file, `research/<your-question>/report.html`. If the agent stops too early, it is asked to go on, at most three times. If it still stops, the page says what is missing.
 
 The plan and the draft are ordinary files beside the page. Edit them and ask the agent to go on.
 
 **"Located" is not "true".** Loom shows that the quoted words are in the source. Whether they support the sentence is a separate matter: a second AI agent compares the two and questions what does not fit. That is an opinion and can be wrong, so the passage is always there for you to read.
 
 **It asks once per project** whether it may record what the web tools return, so it can check quotes from sites that refuse Loom itself. The record stays in `.research-loom/` on your computer. Everything works without it.
+
+**What it looks up online:** the pages a report cites, and for papers their DOI or PubMed number at Crossref, Europe PMC, arXiv and OpenAlex. No name, email or question is sent.
 
 How it was tested, and what went wrong: [research runs](evals/runs/results.md) · [quote checker](evals/checker/results.md).
 
@@ -71,7 +73,7 @@ Triage the gaps with a reason and next action. Save the source ledger here.
 
 For the Claude marketplace plugin, start with `/research-loom:research <question>`. In Codex, invoke `$research-loom`. Directly installed Claude skills use `/research-loom`.
 
-A clear question starts at once, with the assumptions printed on the page. Set `"confirm": "always"` in `.research-loom/config.json` to be asked first every time. Ask explicitly if you also want an outline or manuscript.
+A clear question starts at once, with the assumptions printed on the page. Set `"confirm": "always"` in `.research-loom/config.json` to be asked first every time. Set `"ask_to_finish": "never"` if an agent that stops early should be left alone. Ask explicitly if you also want an outline or manuscript.
 
 Steer the work at any time in ordinary language:
 
