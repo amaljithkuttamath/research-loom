@@ -147,6 +147,8 @@ Loom can record which sources an agent opens, then compare a finished report wit
 
 ![A report whose headline reads: 7 of 9 cited links were never opened](docs/source-check.png)
 
+*One Claude Haiku run. The rate depends heavily on the model: see the [benchmark](evals/capture-benchmark/results.md).*
+
 **Claude Code:** install the plugin, then start recording in a project. The plugin's hook does the rest.
 
 ```sh
@@ -154,7 +156,7 @@ pip install git+https://github.com/amaljithkuttamath/research-loom
 loom init
 ```
 
-**LangChain:** add the middleware. No shell is needed.
+**LangChain (early):** add the middleware. No shell is needed. It records tools that take a `url`. For search or retriever tools, pass `describe=`; otherwise their sources show as having no record. It works with `create_agent` only.
 
 ```python
 from langchain.agents import create_agent
@@ -181,7 +183,7 @@ The page is one offline file. It contains your report and short matching passage
 
 **What is stored:** page text from web fetches, in `.research-loom/capture/`, which Git ignores. For local files, shell commands and MCP tools it stores the file path, requested web address or tool name, not the contents. Common secret formats are removed first, but this is best effort. To store the text of chosen files, put `{"store_files": ["papers/*"]}` in `.research-loom/capture/settings.json`. Delete everything recorded with `loom purge`.
 
-**Limits:** the record is not tamper-proof; an agent with file access could change it. Tested with Claude Code 2.1.358 and LangChain 1.7. Codex is untested, and its documentation says hooks do not cover its hosted web search.
+**Limits:** the record is not tamper-proof; an agent with file access could change it. Tested with Claude Code 2.1.358 and LangChain 1.7. LangChain was tested with a scripted model, not a live one. If a site redirects without the tool saying so, a citation of the final address can be shown as not opened. If the agent also used files, shell commands or MCP tools, an invented quote shows as "Could not check". Codex is untested, and its documentation says hooks do not cover its hosted web search.
 
 ## Evaluation and release
 

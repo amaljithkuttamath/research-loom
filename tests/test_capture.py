@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from loom_capture.adapters import claude_code  # noqa: E402
 from loom_capture.audit import audit, canonical, plain  # noqa: E402
+from loom_capture.redact import clean_url  # noqa: E402
 from loom_capture.record import Ledger, find_ledger  # noqa: E402
 
 HOOK = ROOT / 'src/loom_capture/adapters/claude_code.py'
@@ -199,6 +200,12 @@ class AuditTests(Base):
     def test_unicode_line_separators_keep_the_event(self):
         self.ledger.add(harness='h', tool='t', kind='search', locator='a\u2028b\x85c', status='ok', links=['https://a.example/x'])
         self.assertEqual(self.labels('https://a.example/x'), ['search_only'])
+
+    def test_ordinary_parameters_are_not_mistaken_for_secrets(self):
+        self.hook(fetched('https://a.example/view?author=smith&keyword=x&design=y', PAGE))
+        self.assertEqual(self.labels('https://a.example/view?author=jones&keyword=x&design=y'), ['not_recorded'])
+        for name in ('key', 'api_key', 'apikey', 'accessToken', 'client_secret', 'X-Amz-Signature', 'X-Amz-Security-Token', 'sig', 'password', 'sessionid'):
+            self.assertNotIn('zz9plural', clean_url(f'https://a.example/?{name}=zz9plural'), name)
 
     def test_grep_counts_as_a_gap(self):
         self.hook({'hook_event_name': 'PostToolUse', 'tool_name': 'Grep', 'tool_input': {}, 'tool_response': {'content': PAGE}})

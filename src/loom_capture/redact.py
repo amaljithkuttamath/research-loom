@@ -12,7 +12,9 @@ PATTERNS = [re.compile(p, f) for p, f in (
     (r'(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{12,}', 0),
 )]
 ASSIGNED = re.compile(r'''(?i)(?<![\w-])([\w-]{0,40}(?:api[_-]?key|secret|token|passw(?:or)?d)["']?\s*[:=]\s*["']?)([^\s"'&,;]{8,})''')
-PARAM = re.compile(r'(?i)key|token|secret|passw|auth|sig|credential|session|^code$')
+# Whole words only: author=, keyword= and design= identify a page and must stay distinct.
+PARAM = re.compile(r'(?i)(?:^|[-_.])(?:\w*(?:api|access|private|secret|auth)key|key|\w*token|\w*secret|\w*passw(?:or)?d|pwd|'
+                   r'auth|sig|\w*signature|credentials?|session|(?:php)?sess(?:ion)?_?id|sid)$|^code$')
 
 
 def redact(text):
