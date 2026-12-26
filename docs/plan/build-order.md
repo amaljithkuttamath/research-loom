@@ -49,6 +49,8 @@ Three rules for the whole sequence:
 
 ## Slice 3. Fewer "could not check", and asking for fixes
 
+**Built 2026-12-26.** Results: `evals/sources/results.md` (linked PDFs, retractions, numbers) and `evals/runs/results.md` (stopping early). Every bar that was measured is met. Differences from the plan: OpenAlex is on as a last resort because it rescued a paper; Unpaywall and Crossref's version links are not built. Reports written outside a Loom run are not asked about. Conformance levels 1 to 3 are covered by scripted hook tests and real runs in Claude Code, not yet by the reusable `conformance.run`. Not measured from a home network.
+
 **Usable result:** a quote that sits in a PDF linked from a landing page, or in another version of a paper, is located and says where. The agent is asked, at most twice, to fix what it can.
 
 | Component | Needs |

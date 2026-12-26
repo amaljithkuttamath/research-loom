@@ -432,6 +432,10 @@ class EndingTests(RunCase):
         self.assertEqual(self.stop(background_tasks=[{'id': 'x'}]), {})
         self.assertEqual(self.stop()['decision'], 'block')
 
+    def test_question_marks_in_addresses_and_headings_are_not_questions(self):
+        self.open()
+        self.assertEqual(self.stop('# Did many sites fail?\n\nYes. Source: [study](https://a.example/?p=15611)')['decision'], 'block')
+
     def test_never_about_a_question_waiting_for_a_yes(self):
         self.open(plan_text='\n'.join(f'- Q{n}: Question number {n}?' for n in range(1, 6)))
         self.assertEqual(self.status()['stage'], 'frame')

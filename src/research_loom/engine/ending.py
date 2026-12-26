@@ -29,7 +29,11 @@ def begin_turn(store, session, turn):
 
 
 def asks_a_person(message):
-    """A question near the end of the last message means the agent is waiting for an answer."""
+    """A question near the end of the last message means the agent is waiting for an answer.
+
+    Question marks in addresses and in headings, which often repeat the research question, do not count.
+    """
+    message = re.sub(r'https?://\S+|(?m:^\s*#.*$)', ' ', message)
     return bool(re.search(r'[?？؟]', message if len(message) < 1200 else message[-600:]))
 
 

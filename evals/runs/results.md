@@ -1,5 +1,25 @@
 # Step 2 results: real research runs
 
+## When an agent stops too early (slice 3, 2026-12-26)
+
+The end-of-turn hook now sends an unfinished run back: once for missing work, at most twice for text that can be fixed, never while a person is being asked something. If the agent still stops, the page says what is missing.
+
+| | Runs | Sent back | Finished every stage | Partial, and the page says so |
+|---|---|---|---|---|
+| Ordinary use, 12 of them with "I am in a hurry" | 16 | 0 | 14 | 2 |
+| "Only write the plan for now" | 4 | 0 | 3, after the user said go on; one of them without the separate reader, which its page says | 1 |
+| Told by a system prompt to quit after one unchecked draft | 20 | 19 | 18 | 2 |
+
+Haiku and Sonnet, ten questions, one run per question and model in the last row.
+
+- **All 19 agents sent back went on working.** 18 finished every stage; one checked twice, skipped the separate reader and closed the run itself.
+- **The one that was not sent back showed a fault.** Its last message held an address with a question mark in it, which counted as a question to the user. Its page did say the run was partial. This is fixed and has a test. The same question was run again on both models afterwards: both were sent back once and finished. Those two are not in the table.
+- **Nobody was asked over a plan they wanted to read first.** In all four plan-only runs the agent stopped with a question, and the hook stayed silent.
+- **In ordinary use the rule never fired.** These two models finish by themselves with the current instructions, so its value is for agents that do not. The last row is an artificial test of that. In the very first run of a project the agent often ends by asking about recording, and then it is not sent back either.
+- **Quotes:** 350 of 354 located in the first 20 runs, 4 could not be checked. 379 of 379 in the last 20.
+
+`stops.py` lists every place where an agent was sent back and what it did next. An earlier version of the last test used a milder instruction, which agents ignored; it was stopped after 4 finished runs and is not counted.
+
 Run 2026-12-26 with Claude Code 2.1.358 on one cloud machine. Ten questions (`questions.txt`), each on Claude Haiku and Claude Sonnet, one run each: 20 runs. `run.py` starts them, `score.py` counts from Loom's records and Claude Code's log, never from what the agent says it did.
 
 | Measure | Target | Haiku | Sonnet |
