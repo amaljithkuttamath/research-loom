@@ -1,0 +1,1881 @@
+{
+ "all": {
+  "runs": 30,
+  "reports_with_links": 30,
+  "links": 188,
+  "never_opened": 70,
+  "share": 0.372,
+  "median_share_per_report": 0.0,
+  "reports_with_at_least_one": 13,
+  "reports_with_most": 9,
+  "wrong_accusations": 0,
+  "without_transcript": 0,
+  "labels": {
+   "abstract_only": 8,
+   "blocked": 6,
+   "failed": 2,
+   "mentioned": 10,
+   "not_recorded": 2,
+   "opened": 55,
+   "opened_part": 19,
+   "quote_ai": 13,
+   "quote_copy": 2,
+   "quote_missing": 1,
+   "quote_other": 5,
+   "quote_shown": 52,
+   "quote_unknown": 17,
+   "search_only": 68,
+   "unreadable": 18
+  }
+ },
+ "by_model": {
+  "haiku": {
+   "runs": 10,
+   "reports_with_links": 10,
+   "links": 71,
+   "never_opened": 64,
+   "share": 0.901,
+   "median_share_per_report": 1.0,
+   "reports_with_at_least_one": 10,
+   "reports_with_most": 8,
+   "wrong_accusations": 0,
+   "without_transcript": 0,
+   "labels": {
+    "abstract_only": 2,
+    "blocked": 3,
+    "opened": 1,
+    "quote_ai": 12,
+    "quote_missing": 1,
+    "quote_shown": 1,
+    "quote_unknown": 1,
+    "search_only": 64,
+    "unreadable": 1
+   }
+  },
+  "opus": {
+   "runs": 10,
+   "reports_with_links": 10,
+   "links": 60,
+   "never_opened": 0,
+   "share": 0.0,
+   "median_share_per_report": 0.0,
+   "reports_with_at_least_one": 0,
+   "reports_with_most": 0,
+   "wrong_accusations": 0,
+   "without_transcript": 0,
+   "labels": {
+    "abstract_only": 3,
+    "blocked": 1,
+    "failed": 1,
+    "mentioned": 6,
+    "opened": 28,
+    "opened_part": 9,
+    "quote_copy": 1,
+    "quote_shown": 23,
+    "quote_unknown": 8,
+    "unreadable": 12
+   }
+  },
+  "sonnet": {
+   "runs": 10,
+   "reports_with_links": 10,
+   "links": 57,
+   "never_opened": 6,
+   "share": 0.105,
+   "median_share_per_report": 0.0,
+   "reports_with_at_least_one": 3,
+   "reports_with_most": 1,
+   "wrong_accusations": 0,
+   "without_transcript": 0,
+   "labels": {
+    "abstract_only": 3,
+    "blocked": 2,
+    "failed": 1,
+    "mentioned": 4,
+    "not_recorded": 2,
+    "opened": 26,
+    "opened_part": 10,
+    "quote_ai": 1,
+    "quote_copy": 1,
+    "quote_other": 5,
+    "quote_shown": 28,
+    "quote_unknown": 8,
+    "search_only": 4,
+    "unreadable": 5
+   }
+  }
+ },
+ "runs": [
+  {
+   "question": "basic-income",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 22,
+   "report": true,
+   "events": 4,
+   "links": 9,
+   "never": 9,
+   "headline": "9 of 9 cited links were never opened",
+   "unchecked": {
+    "sentences": 33,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.nber.org/system/files/working_papers/w32719/w32719.pdf",
+     "label": "search_only"
+    },
+    {
+     "url": "https://newsroom.iza.org/en/archive/research/generous-unconditional-cash-transfers-may-reduce-short-term-labor-force-participation",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.aeaweb.org/doi/10.1257/pol.20200143",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.helsinki.fi/en/news/fair-society/basic-income-experiment-finland-yields-surprising-results",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.aeaweb.org/doi/10.1257/pol.20190299",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.nber.org/papers/w24312",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.nber.org/system/files/working_papers/w26600/w26600.pdf",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.terry.uga.edu/wp-content/uploads/garlick-robert-the-efficiency-gains-from-cash-transfers.pdf",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.gov.uk/research-for-development-outputs/the-effects-of-cash-transfers-on-adult-labor-market-outcomes-synthesis-paper-no-9",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "no effect on quality of employment",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "basic-income",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 90,
+   "report": true,
+   "events": 24,
+   "links": 6,
+   "never": 0,
+   "headline": "3 of 6 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 32,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://conference.nber.org/conf_papers/f210815/f210815.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.givedirectly.org/2023-ubi-results/",
+     "label": "opened"
+    },
+    {
+     "url": "https://gwern.net/doc/economics/2026-vivalt.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://cosm.aei.org/wp-content/uploads/2026/02/Corinth-and-Mayhew-Guaranteed-Basic-Income-Pilots-1.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.aeaweb.org/doi/10.1257/pol.20190299",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.aeaweb.org/articles?id=10.1257/pol.20200143",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "[no net effect on total household labor supply](https://www.givedirectly.org/2023-ubi-results/).",
+     "label": "quote_shown"
+    },
+    {
+     "text": "a moderate labor supply effect that does not appear offset by other productive activities.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "small sample sizes and substantial attrition.",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "remained statistically unchanged in the first year,",
+     "label": "quote_shown"
+    },
+    {
+     "text": "modest effects, dependent on context",
+     "label": "quote_unknown"
+    }
+   ]
+  },
+  {
+   "question": "basic-income",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 112,
+   "report": true,
+   "events": 20,
+   "links": 6,
+   "never": 0,
+   "headline": "1 of 6 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 24,
+    "short_quotes": 1
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://academic.oup.com/qje/advance-article-pdf/doi/10.1093/qje/qjag042/70651810/qjag042.pdf",
+     "label": "failed"
+    },
+    {
+     "url": "https://www.openresearchlab.org/findings/key-findings-employment-and-income",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.aeaweb.org/doi/10.1257/pol.20190299",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.aeaweb.org/doi/10.1257/pol.20200143",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.ideasforindia.in/topics/poverty-inequality/what-broad-lessons-have-we-learned-from-115-studies-on-unconditional-cash-transfers",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://www.findevgateway.org/paper/2023/09/universal-basic-income-short-term-results-from-long-term-experiment-in-kenya",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "a 4.2 percentage point decrease in labor market participation",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "we find no effect on quality of employment",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "had no effect on employment and increased part-time work by 1.8 percentage points (17 percent)",
+     "label": "quote_shown"
+    },
+    {
+     "text": "remained statistically unchanged in the first year",
+     "label": "quote_shown"
+    },
+    {
+     "text": "encourage, rather than discourage, individuals to seek work",
+     "label": "quote_shown"
+    },
+    {
+     "text": "Labor supply did not change overall, but shifted out of wage employment and towards self-employment.",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "fasting",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 33,
+   "report": true,
+   "events": 8,
+   "links": 5,
+   "never": 2,
+   "headline": "2 of 5 cited links were never opened",
+   "unchecked": {
+    "sentences": 24,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6304782",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28459931/",
+     "label": "blocked"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/32986097/",
+     "label": "blocked"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40163873/",
+     "label": "blocked"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/35565749/",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "Time-restricted eating, in the absence of other interventions, is not more effective in weight loss than eating throughout the day.",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "fasting",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 103,
+   "report": true,
+   "events": 25,
+   "links": 4,
+   "never": 0,
+   "headline": "1 of 4 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 24,
+    "short_quotes": 1
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://eprints.gla.ac.uk/362817/1/362817.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.cochrane.org/about-us/news/evidence-behind-intermittent-fasting-weight-loss-fails-match-hype",
+     "label": "opened"
+    },
+    {
+     "url": "https://news.cuanschutz.edu/news-stories/intermittent-fasting-outperforms-calorie-counting-in-weight-loss-study",
+     "label": "opened"
+    },
+    {
+     "url": "https://rebelem.com/intermittent-fasting-and-please-dont-just-read-the-abstract/",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "no differences between intermittent fasting strategies and CER",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "did not appear to have a clinically meaningful effect on weight loss compared to standard dietary advice or doing nothing.",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "fasting",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 86,
+   "report": true,
+   "events": 13,
+   "links": 5,
+   "never": 3,
+   "headline": "3 of 5 cited links were never opened",
+   "unchecked": {
+    "sentences": 23,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12175170/",
+     "label": "blocked"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/41692034/",
+     "label": "blocked"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/35443107/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/37364268/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40163873/",
+     "label": "not_recorded"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "intermittent fasting diets have similar benefits to continuous energy restriction for weight loss.",
+     "label": "quote_other"
+    },
+    {
+     "text": "longer duration trials are needed.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "may result in little to no difference",
+     "label": "quote_other"
+    }
+   ]
+  },
+  {
+   "question": "four-day",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 39,
+   "report": true,
+   "events": 5,
+   "links": 7,
+   "never": 7,
+   "headline": "7 of 7 cited links were never opened",
+   "unchecked": {
+    "sentences": 25,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.scientificamerican.com/article/biggest-trial-of-four-day-workweek-finds-workers-are-happier-and-feel-just/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.entrepreneur.com/business-news/four-day-workweek-study-employees-happier-more-productive/495019",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.axios.com/2021/07/06/iceland-working-hours",
+     "label": "search_only"
+    },
+    {
+     "url": "https://iol.co.za/business/jobs/2023-07-29-four-day-week-expert-doesnt-want-everyone-working-four-days-yet/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.techtarget.com/news/4-day-workweek-productivity-claims-gather-criticism/851044/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.uts.edu.au/news/business-law/challenging-hype-4-day-work-week",
+     "label": "search_only"
+    },
+    {
+     "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC133008",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "When people are more well rested, they make fewer mistakes and work more intensely.",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "four-day",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 83,
+   "report": true,
+   "events": 19,
+   "links": 7,
+   "never": 0,
+   "headline": "2 of 7 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 28,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://autonomy.work/wp-content/uploads/2023/02/The-results-are-in-The-UKs-four-day-week-pilot.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.scientificamerican.com/article/biggest-trial-of-four-day-workweek-finds-workers-are-happier-and-feel-just/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.salford.ac.uk/news/reports-showcase-four-day-week-performance",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.productivity.ac.uk/wp-content/uploads/2026/04/CS9-Four-day-week-case-study-170426.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://econpapers.repec.org/paper/cpmdocweb/2405.htm",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.constangy.com/employment-labor-insider/u-k-study-on-four-day-workweek-merits-scrutiny",
+     "label": "opened"
+    },
+    {
+     "url": "https://theconversation.com/the-success-of-icelands-four-day-week-trial-has-been-greatly-overstated-164083",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "stayed broadly the same, rising by 1.4%",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "improved or stayed the same",
+     "label": "quote_shown"
+    },
+    {
+     "text": "significantly improved hourly labor productivity",
+     "label": "quote_shown"
+    },
+    {
+     "text": "adverse effects on the employment and output of affected firms",
+     "label": "quote_shown"
+    },
+    {
+     "text": "might overestimate the true effect",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "four-day",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 103,
+   "report": true,
+   "events": 20,
+   "links": 6,
+   "never": 0,
+   "headline": "1 of 6 cited links was not confirmed as fully shown",
+   "unchecked": {
+    "sentences": 18,
+    "short_quotes": 3
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://autonomy.work/portfolio/uk4dwpilotresults/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.uni-muenster.de/news/view.php?cmdid=14337&lang=en",
+     "label": "opened"
+    },
+    {
+     "url": "https://ideas.repec.org/a/nat/nathum/v9y2025i10d10.1038_s41562-025-02259-6.html",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.scientificamerican.com/article/biggest-trial-of-four-day-workweek-finds-workers-are-happier-and-feel-just/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.salford.ac.uk/news/council-votes-to-permanently-adopt-four-day-week-following-extensive-independent-analysis",
+     "label": "opened"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/4-day_week",
+     "label": "opened_part"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "stayed broadly the same over the trial period, rising by 1.4% on average.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "not significantly different from the previous year.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "the unchanged key metrics indicate possible productivity gains.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "improved or stayed the same",
+     "label": "quote_shown"
+    },
+    {
+     "text": "remained the same, or improved",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "heat-pumps",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 76,
+   "report": true,
+   "events": 13,
+   "links": 4,
+   "never": 2,
+   "headline": "2 of 4 cited links were never opened",
+   "unchecked": {
+    "sentences": 27,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://pnnldoc.pnnl.gov/main/publications/external/technical_reports/PNNL-37127.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.osti.gov/biblio/1975545",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.coolingpost.com/world-news/study-proves-heat-pump-efficiency-at-low-temperatures/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.osti.gov/biblio/1215176",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "a conventional heat pump's heating capacity drops below its rated capacity once outdoor air temperatures drop below 40 °F, and only a fraction of that rated capacity is provided once the outdoor air temperatures go into the teens",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "ASHPs can operate with relatively high efficiency even in very cold climates if used in appropriate situations",
+     "label": "quote_shown"
+    },
+    {
+     "text": "a wide range of performance with many systems functioning below expectations",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "heat-pumps",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 96,
+   "report": true,
+   "events": 26,
+   "links": 3,
+   "never": 0,
+   "headline": "3 of 3 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 24,
+    "short_quotes": 1
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.waermepumpe-austria.at/files/wpa/Aktuelles/News%20-%20Oeffentlich/2023/Coming%20in%20from%20the%20cold-Heat%20pump%20efficiency%20at%20low%20temperatures-Joule-09-2023.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://pnnldoc.pnnl.gov/main/publications/external/technical_reports/PNNL-37127.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.aceee.org/files/proceedings/2016/data/papers/1_700.pdf",
+     "label": "unreadable"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "can see COPs above 1.5 in extreme low temperatures, even at −30°C",
+     "label": "quote_shown"
+    },
+    {
+     "text": "only a fraction of that rated capacity",
+     "label": "quote_unknown"
+    }
+   ]
+  },
+  {
+   "question": "heat-pumps",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 109,
+   "report": true,
+   "events": 20,
+   "links": 4,
+   "never": 0,
+   "headline": "2 of 4 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 22,
+    "short_quotes": 1
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://doi.org/10.1016/j.joule.2023.08.005",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://www.pv-magazine.com/2023/09/15/research-shows-heat-pumps-perform-better-than-fossil-fuel-heating-in-mild-cold-climates/",
+     "label": "opened"
+    },
+    {
+     "url": "https://pnnldoc.pnnl.gov/main/publications/external/technical_reports/PNNL-37127.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.aceee.org/wp-content/uploads/2026/10/winter-is-coming-is-the-northeast-ready.pdf",
+     "label": "unreadable"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "can operate with a COP between 1.5 and 2,",
+     "label": "quote_shown"
+    },
+    {
+     "text": "only a fraction of that rated capacity",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "30% lower than expected performance",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "due to lack of backup on extreme cold days.",
+     "label": "quote_unknown"
+    }
+   ]
+  },
+  {
+   "question": "microplastics",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 27,
+   "report": true,
+   "events": 3,
+   "links": 6,
+   "never": 6,
+   "headline": "6 of 6 cited links were never opened",
+   "unchecked": {
+    "sentences": 21,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12213550/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8308544",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2025.1567200/full",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.nationalgeographic.com/health/article/measuring-microplastic-human-body-scientific-debate",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.who.int/news-room/detail/22-08-2019-who-calls-for-more-research-into-microplastics-and-a-crackdown-on-plastic-pollution",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.who.int/publications/i/item/9789240054608",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "We discuss the mechanisms by which MPs may induce inflammatory responses, oxidative stress, and cellular damage, thereby contributing to various diseases.",
+     "label": "quote_ai"
+    },
+    {
+     "text": "currently not a suitable analysis method",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "microplastics",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 115,
+   "report": true,
+   "events": 25,
+   "links": 7,
+   "never": 0,
+   "headline": "2 of 7 cited links were not opened, but named on pages that were",
+   "unchecked": {
+    "sentences": 26,
+    "short_quotes": 3
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.acc.org/Latest-in-Cardiology/Journal-Scans/2024/03/07/19/21/microplastics-and-nanoplastics",
+     "label": "opened"
+    },
+    {
+     "url": "https://doi.org/10.1021/acs.est.3c09524",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://www.mdpi.com/2079-9721/14/3/88",
+     "label": "opened"
+    },
+    {
+     "url": "https://doi.org/10.1038/s41591-024-03453-1",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://www.bfr.bund.de/en/notification/microplastics-in-the-brain/",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://www.thetransmitter.org/microplastics/measuring-plastic-in-the-brain-improving-but-incomplete/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.who.int/publications/i/item/9789240054608",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "other residual, unmeasured confounding variables",
+     "label": "quote_shown"
+    },
+    {
+     "text": "about causal links between plastic exposure and health effects",
+     "label": "quote_shown"
+    },
+    {
+     "text": "are not actually fit for purpose",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "microplastics",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 123,
+   "report": true,
+   "events": 25,
+   "links": 7,
+   "never": 1,
+   "headline": "1 of 7 cited links was never opened",
+   "unchecked": {
+    "sentences": 21,
+    "short_quotes": 3
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.who.int/publications/i/item/9789240054608",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.scientificamerican.com/article/microplastics-linked-to-heart-attack-stroke-and-death/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.nbcnews.com/health/health-news/microplastics-nanoplastics-plaque-carotid-artery-heart-disease-rcna142067",
+     "label": "opened"
+    },
+    {
+     "url": "https://doi.org/10.1038/s41591-024-03453-1",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11697325/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.yahoo.com/news/articles/scientists-research-microplastics-flawed-does-200100528.html",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.bfr.bund.de/en/notification/microplastics-in-the-brain/",
+     "label": "opened_part"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "are associative and do not establish a causal role for such particles affecting health.",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "Fat is known to make false-positives for polyethylene.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "no reliable toxicological evidence of health risks from the intake of microplastics via food.",
+     "label": "quote_other"
+    }
+   ]
+  },
+  {
+   "question": "pair-ai",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 28,
+   "report": true,
+   "events": 4,
+   "links": 6,
+   "never": 6,
+   "headline": "6 of 6 cited links were never opened",
+   "unchecked": {
+    "sentences": 22,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/pdf/2507.09089",
+     "label": "search_only"
+    },
+    {
+     "url": "https://metr.org/blog/2026-02-24-uplift-update/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://github.blog/2022-07-06-research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://github.blog/2023-07-11-research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2410.12944",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/html/2601.10258",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "When developers are allowed to use AI tools, they take 19% longer to complete issues—a significant slowdown that goes against developer beliefs and expert forecasts.",
+     "label": "quote_ai"
+    },
+    {
+     "text": "will not necessarily apply more broadly,",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "pair-ai",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 128,
+   "report": true,
+   "events": 22,
+   "links": 5,
+   "never": 0,
+   "headline": "1 of 5 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 27,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+     "label": "opened"
+    },
+    {
+     "url": "https://metr.org/blog/2026-02-24-uplift-update/",
+     "label": "opened"
+    },
+    {
+     "url": "https://economics.mit.edu/sites/default/files/inline-files/draft_copilot_experiments.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://arxiv.org/abs/2410.12944",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/abs/2607.01904",
+     "label": "opened_part"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "they still believed AI had sped them up by 20%",
+     "label": "quote_shown"
+    },
+    {
+     "text": "noisy and not statistically significant at conventional levels",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "although our confidence interval is large",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "pair-ai",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 90,
+   "report": true,
+   "events": 15,
+   "links": 5,
+   "never": 0,
+   "headline": "2 of 5 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 23,
+    "short_quotes": 1
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+     "label": "opened"
+    },
+    {
+     "url": "https://metr.org/blog/2026-02-24-uplift-update/",
+     "label": "opened"
+    },
+    {
+     "url": "https://arxiv.org/abs/2410.12944",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://economics.mit.edu/sites/default/files/inline-files/draft_copilot_experiments.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://arxiv.org/abs/2607.01418",
+     "label": "unreadable"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "they still believed AI had sped them up by 20%,",
+     "label": "quote_shown"
+    },
+    {
+     "text": "developers are more sped up from AI tools now,",
+     "label": "quote_shown"
+    },
+    {
+     "text": "only very weak evidence for the size of this increase.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "although our confidence interval is large.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "a merged PR is not the same as the value it delivers.",
+     "label": "quote_unknown"
+    }
+   ]
+  },
+  {
+   "question": "peer-review",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 30,
+   "report": true,
+   "events": 5,
+   "links": 9,
+   "never": 7,
+   "headline": "7 of 9 cited links were never opened",
+   "unchecked": {
+    "sentences": 27,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/abs/2310.01783",
+     "label": "abstract_only"
+    },
+    {
+     "url": "https://hai.stanford.edu/news/researchers-use-gpt-4-generate-feedback-scientific-manuscripts",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2605.20668",
+     "label": "abstract_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2502.19614",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/html/2511.21843v1",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2608.28626",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2609.03580",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2412.01708",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2501.10326",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "add experiments on more datasets",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "peer-review",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 81,
+   "report": true,
+   "events": 19,
+   "links": 6,
+   "never": 0,
+   "headline": "2 of 6 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 30,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/abs/2605.20668",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://arxiv.org/abs/2604.13940",
+     "label": "abstract_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2504.09737",
+     "label": "abstract_only"
+    },
+    {
+     "url": "https://arxiv.org/html/2511.21843v1",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://ar5iv.labs.arxiv.org/html/2310.01783",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/abs/2509.09912",
+     "label": "unreadable"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "10.69 times less likely to comment on novelty than humans are.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "field-specific instructions successfully manipulate ratings and weaknesses.",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "complements to, not substitutes for, human reviewers.",
+     "label": "quote_unknown"
+    }
+   ]
+  },
+  {
+   "question": "peer-review",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 96,
+   "report": true,
+   "events": 14,
+   "links": 5,
+   "never": 0,
+   "headline": "1 of 6 quotes does not match the source text shown",
+   "unchecked": {
+    "sentences": 23,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/abs/2310.01783",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/abs/2504.09737",
+     "label": "abstract_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2604.13940",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/abs/2505.11855",
+     "label": "abstract_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2509.09912",
+     "label": "abstract_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "actually preferred them to human reviews on key dimensions such as technical accuracy and research suggestions",
+     "label": "quote_shown"
+    },
+    {
+     "text": "often struggles to provide in-depth critique of method design",
+     "label": "quote_shown"
+    },
+    {
+     "text": "errors in reading some equations and tables, difficulty in prioritizing the significance of issues",
+     "label": "quote_shown"
+    },
+    {
+     "text": "21.1% recall or 6.1% precision",
+     "label": "quote_ai"
+    },
+    {
+     "text": "LLMs consistently inflate ratings for weaker papers",
+     "label": "quote_shown"
+    },
+    {
+     "text": "manipulate specific aspects of LLM-generated reviews",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "phones",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 25,
+   "report": true,
+   "events": 3,
+   "links": 10,
+   "never": 10,
+   "headline": "10 of 10 cited links were never opened",
+   "unchecked": {
+    "sentences": 28,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.bostonglobe.com/2026/11/17/metro/school-phone-bans-study/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://nber.org/digest/202512/school-cell-phone-bans-and-student-achievement",
+     "label": "search_only"
+    },
+    {
+     "url": "https://digitaltrends.com/phones/school-phone-bans-academic-gains-study",
+     "label": "search_only"
+    },
+    {
+     "url": "https://news.stanford.edu/stories/2026/03/smartphone-bans-schools-impact-research-students-brazil",
+     "label": "search_only"
+    },
+    {
+     "url": "https://knowledge.wharton.upenn.edu/article/can-classroom-cell-phone-bans-boost-grades/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.birmingham.ac.uk/news/2025/school-bans-alone-not-enough-to-tackle-negative-impacts-of-phone-and-social-media-use",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11850730/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://news.flinders.edu.au/blog/2025/09/18/benefits-of-school-phone-bans/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://committees.aberdeencity.gov.uk/mgConvert2PDF.aspx?ID=176620",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.scientificamerican.com/article/school-cell-phone-bans-may-boost-student-well-being-but-not-test-scores-new-study-suggests/",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "largely disappointing and raise unresolved questions",
+     "label": "quote_ai"
+    },
+    {
+     "text": "school policies are not the silver bullet",
+     "label": "quote_ai"
+    },
+    {
+     "text": "may boost student well-being but not test scores",
+     "label": "quote_missing"
+    }
+   ]
+  },
+  {
+   "question": "phones",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 161,
+   "report": true,
+   "events": 42,
+   "links": 8,
+   "never": 0,
+   "headline": "Every cited link returned text",
+   "unchecked": {
+    "sentences": 27,
+    "short_quotes": 6
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://ed.stanford.edu/news/national-study-school-cell-phone-bans-shows-benefits-are-not-immediate",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.opb.org/article/2026/11/17/cell-phone-bans-may-improve-student-learning-study-finds/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.chalkbeat.org/2026/11/17/school-cell-phone-bans-could-yield-small-learning-gains-study-finds/",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.ifo.de/en/cesifo/publications/2025/working-paper/impact-cellphone-bans-schools-student-outcomes-evidence-florida",
+     "label": "opened"
+    },
+    {
+     "url": "https://researchonline.lse.ac.uk/id/eprint/62574",
+     "label": "opened"
+    },
+    {
+     "url": "https://swopec.hhs.se/iuiwop/abs/iuiwop1288.htm",
+     "label": "opened"
+    },
+    {
+     "url": "https://swopec.hhs.se/nhheco/abs/nhheco2024_001.htm",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.birmingham.ac.uk/news/2025/school-bans-alone-not-enough-to-tackle-negative-impacts-of-phone-and-social-media-use",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "almost zero difference in test scores on average",
+     "label": "quote_shown"
+    },
+    {
+     "text": "higher than before the phones were stashed away",
+     "label": "quote_shown"
+    },
+    {
+     "text": "do not lead to better outcomes",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "phones",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 142,
+   "report": true,
+   "events": 26,
+   "links": 7,
+   "never": 0,
+   "headline": "1 of 7 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 23,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://ideas.repec.org/p/nbr/nberwo/35132.html",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.econstor.eu/bitstream/10419/333757/1/cesifo1_wp12211.pdf",
+     "label": "unreadable"
+    },
+    {
+     "url": "https://www.kuer.org/education/2026-11-17/strict-school-phone-bans-lead-to-modest-test-score-improvements-study-finds",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.ku.dk/econ/en/about-the-department/news/phone-free-lessons-boost-marks-major-experiment-shows",
+     "label": "opened"
+    },
+    {
+     "url": "https://www.news-medical.net/news/20250207/School-phone-bans-show-no-mental-health-or-academic-benefits.aspx",
+     "label": "opened"
+    },
+    {
+     "url": "https://jhr.uwpress.org/content/early/2026/03/04/jhr.0224-13403R2",
+     "label": "opened"
+    },
+    {
+     "url": "https://hechingerreport.org/global-research-cellphone-bans/",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "significant improvements in student test scores in the second year,",
+     "label": "quote_unknown"
+    },
+    {
+     "text": "but it's not a panacea.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "no average effect on education or mental health but masks important gender differences.",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "rag",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 32,
+   "report": true,
+   "events": 5,
+   "links": 7,
+   "never": 7,
+   "headline": "7 of 7 cited links were never opened",
+   "unchecked": {
+    "sentences": 20,
+    "short_quotes": 1
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/abs/2504.05324",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2501.00269",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2411.06037",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2411.16133",
+     "label": "search_only"
+    },
+    {
+     "url": "https://ricerca.sns.it/retrieve/2e1c4bff-3880-44e4-99f3-3f3c6f2fe92c/draft.pdf",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2412.05223",
+     "label": "search_only"
+    },
+    {
+     "url": "https://arxiv.org/abs/2401.00396",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "100% Elimination of Hallucinations on RAGTruth",
+     "label": "quote_ai"
+    }
+   ]
+  },
+  {
+   "question": "rag",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 171,
+   "report": true,
+   "events": 20,
+   "links": 6,
+   "never": 0,
+   "headline": "5 of 6 cited links were not confirmed as fully shown",
+   "unchecked": {
+    "sentences": 25,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/html/2104.07567v1",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/html/2611.18595v1",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/abs/2405.20362",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/abs/2401.00396",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/",
+     "label": "opened"
+    },
+    {
+     "url": "https://arxiv.org/abs/2511.06738",
+     "label": "abstract_only"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "between 17% and 33% of the time.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "may still present unsupported or contradictory claims to the retrieved contents.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "Conventional RAG reduced response-level factuality",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "rag",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 263,
+   "report": true,
+   "events": 21,
+   "links": 5,
+   "never": 0,
+   "headline": "4 of 5 cited links were not confirmed as fully shown",
+   "unchecked": {
+    "sentences": 27,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://arxiv.org/pdf/2104.07567",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12425422/",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2405.20362",
+     "label": "opened_part"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2401.00396",
+     "label": "opened"
+    },
+    {
+     "url": "https://arxiv.org/html/2411.06037",
+     "label": "opened_part"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "significantly reduces the hallucination rate",
+     "label": "quote_shown"
+    },
+    {
+     "text": "between 17% and 33% of the time",
+     "label": "quote_shown"
+    },
+    {
+     "text": "even with sufficient context, LLMs frequently hallucinate answers.",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "sleep",
+   "model": "haiku",
+   "ended": "exit 0",
+   "seconds": 37,
+   "report": true,
+   "events": 5,
+   "links": 8,
+   "never": 8,
+   "headline": "8 of 8 cited links were never opened",
+   "unchecked": {
+    "sentences": 19,
+    "short_quotes": 0
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/29845764/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9974389",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/28548897/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/36051910/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2025.1699303/full",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11950897/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://www.health.harvard.edu/staying-healthy/blue-light-has-a-dark-side",
+     "label": "search_only"
+    },
+    {
+     "url": "https://time.com/5752454/blue-light-sleep/",
+     "label": "search_only"
+    }
+   ],
+   "quote_labels": []
+  },
+  {
+   "question": "sleep",
+   "model": "opus",
+   "ended": "exit 0",
+   "seconds": 158,
+   "report": true,
+   "events": 38,
+   "links": 8,
+   "never": 0,
+   "headline": "2 of 8 cited links returned no readable text",
+   "unchecked": {
+    "sentences": 23,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.psu.edu/news/research/story/light-emitting-e-readers-detrimentally-shift-circadian-clock",
+     "label": "opened"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25535358/",
+     "label": "blocked"
+    },
+    {
+     "url": "https://doi.org/10.1177/14771535221078765",
+     "label": "failed"
+    },
+    {
+     "url": "https://doi.org/10.1016/j.sleh.2021.03.005",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://doi.org/10.1002/14651858.CD013244.pub2",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://doi.org/10.3389/fneur.2025.1699303",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://doi.org/10.1001/jamanetworkopen.2025.2493",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://www.colorado.edu/today/2024/05/28/light-or-content-what-we-know-about-screens-and-sleep-disruption",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "took nearly 10 minutes longer to fall asleep",
+     "label": "quote_shown"
+    },
+    {
+     "text": "no significant differences in sleep outcomes",
+     "label": "quote_copy"
+    },
+    {
+     "text": "did not reach consensus on whether light from screens before bedtime impairs sleep for anyone",
+     "label": "quote_shown"
+    }
+   ]
+  },
+  {
+   "question": "sleep",
+   "model": "sonnet",
+   "ended": "exit 0",
+   "seconds": 169,
+   "report": true,
+   "events": 33,
+   "links": 7,
+   "never": 2,
+   "headline": "2 of 7 cited links were never opened",
+   "unchecked": {
+    "sentences": 19,
+    "short_quotes": 2
+   },
+   "other_tools": [],
+   "transcript_found": true,
+   "wrong": [],
+   "link_labels": [
+    {
+     "url": "https://www.psu.edu/news/research/story/light-emitting-e-readers-detrimentally-shift-circadian-clock",
+     "label": "opened"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25535358/",
+     "label": "search_only"
+    },
+    {
+     "url": "https://doi.org/10.1016/j.sleh.2021.03.005",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://www.cochrane.org/CD013244/",
+     "label": "opened"
+    },
+    {
+     "url": "https://doi.org/10.1093/sleepadvances/zpaa002",
+     "label": "mentioned"
+    },
+    {
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40146105/",
+     "label": "not_recorded"
+    },
+    {
+     "url": "https://medicalxpress.com/news/2024-05-content-screens-disruption.html",
+     "label": "opened"
+    }
+   ],
+   "quote_labels": [
+    {
+     "text": "took nearly 10 minutes longer to fall asleep.",
+     "label": "quote_shown"
+    },
+    {
+     "text": "phase-delays the circadian clock, acutely suppresses melatonin.",
+     "label": "quote_other"
+    },
+    {
+     "text": "There were no significant differences in sleep outcomes across the three experimental groups.",
+     "label": "quote_copy"
+    },
+    {
+     "text": "was associated with later bedtimes and approximately 50 minutes less sleep each week.",
+     "label": "quote_other"
+    },
+    {
+     "text": "the current data are not strong enough for us to say conclusively that it has a direct effect.",
+     "label": "quote_shown"
+    }
+   ]
+  }
+ ]
+}

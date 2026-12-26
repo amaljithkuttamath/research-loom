@@ -22,15 +22,15 @@ LABELS = {
     'abstract_only': ('Abstract only', 'Only the arXiv abstract page was opened, not the paper itself.'),
     'opened_ai': ('AI summary only', 'The agent was shown a model-written description, not the source text.'),
     'unconfirmed': ('Requested', 'The address was requested, but Loom could not confirm what came back.'),
-    'mentioned': ('Named elsewhere', 'This address was not opened, but a page the agent opened names the same paper. That page may be a copy or a record of it, or may only cite it.'),
-    'unreadable': ('Unreadable', 'The address responded, but not with readable text. The agent may have read a downloaded copy another way.'),
+    'mentioned': ('Named elsewhere', 'Loom has no text from this address, but a page the agent opened names the same paper. That page may be a copy or a record of it, or may only cite it.'),
+    'unreadable': ('File not captured', 'The address returned a file, such as a PDF, whose text Loom could not record. The agent may have read it.'),
     'blocked': ('Blocked', 'The site returned a browser check instead of the source.'),
     'failed': ('Failed to open', 'Every recorded attempt to open this address failed.'),
     'search_only': ('Search result only', 'The address appeared in search results. No attempt to open it was recorded.'),
     'not_recorded': ('No record', 'Loom has no record of this address.'),
 }
 GOOD = {'quote_shown', 'opened'}
-BAD = {'quote_other', 'quote_ai', 'quote_missing', 'unreadable', 'blocked', 'failed', 'search_only', 'not_recorded', 'opened_ai'}
+BAD = {'quote_other', 'quote_ai', 'quote_missing', 'blocked', 'failed', 'search_only', 'not_recorded', 'opened_ai'}
 
 CHECK = re.compile(r'(?i)checking your browser|enable (?:javascript|cookies)|captcha|just a moment|verify (?:that )?you are (?:a )?human')
 LINK = re.compile(r'\[((?:[^\[\]\\]|\\.|\[[^\[\]]{0,200}\]){0,500})\]\(<?(https?://(?:[^\s()<>]|\([^\s()<>]*\))+)>?(?:\s+"[^"]*")?\)')
@@ -55,6 +55,11 @@ def canonical(url):
         found = re.match(r'/(abs|pdf|html)/([\w.-]+/\d{7}|\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?/?$', path)
         if found:
             return f'arxiv:{found[2]}', found[1]
+    if host == 'pubmed.ncbi.nlm.nih.gov' and re.fullmatch(r'/\d+/?', path):
+        return f'pmid:{path.strip("/")}', 'page'
+    found = re.search(r'/articles/(PMC\d+)', path, re.I) if host in ('pmc.ncbi.nlm.nih.gov', 'ncbi.nlm.nih.gov') else None
+    if found:
+        return f'pmc:{found[1].lower()}', 'page'
     found = re.search(r'10\.\d{4,9}/[^\s?#]+', path)
     if found and not host.startswith('api.'):
         doi = re.sub(r'(?:/(?:full|pdf|abstract|epdf)|\.pdf)?/?$', '', found[0]).lower()
@@ -223,12 +228,14 @@ class Record:
         return 'opened_part' if event['fidelity'] == 'partial' else 'opened'
 
     def naming(self, key):
-        """Opened pages whose text contains this paper's DOI or arXiv ID."""
+        """Opened pages whose text contains this paper's DOI, arXiv, PubMed or PMC number."""
         scheme, _, name = key.partition(':')
-        if scheme not in ('doi', 'arxiv'):
+        if scheme not in ('doi', 'arxiv', 'pmid', 'pmc'):
             return []
         end = r'(?!\w|[./-]\w)' if scheme == 'doi' else r'(?:v\d+)?(?!\w)'
-        pattern = re.compile(r'(?<![\w.])' + re.escape(name.lower()) + end)
+        start = r'(?:pmid|pubmed|ext_id)\W{1,6}(?:ncbi\.nlm\.nih\.gov/)?' if scheme == 'pmid' else r'(?<![\w.])'  # a bare number proves nothing
+        end = r'(?!\w)' if scheme in ('pmid', 'pmc') else end
+        pattern = re.compile(start + re.escape(name.lower()) + end)
         return [event for event, verbatim, raw in self.raw if verbatim and pattern.search(raw)]
 
     def source(self, url):
@@ -236,6 +243,9 @@ class Record:
         tries = self.opened.get(key)
         if tries:
             useful = [t for t in tries if self.RANK[t[0]] >= 3]
+            pages = [] if useful or any(t[0] == 'unreadable' for t in tries) else self.naming(key)
+            if pages:  # blocked or failed here, but seen elsewhere
+                return 'mentioned', pages[0]
             paper = [t for t in useful if t[1] != 'abs']  # an abstract page must not vouch for the paper
             label, variant, event = max(paper or useful or tries, key=lambda t: self.RANK[t[0]])
             return 'abstract_only' if variant == 'abs' and label == 'opened' else label, event
@@ -291,7 +301,7 @@ def headline(result):
         if result['coverage']['other_tools']:  # another tool may have opened them
             return f"{of(never)} {verb(never, 'have', 'has')} no record of being opened"
         return f"{of(never)} {verb(never, 'were', 'was')} never opened"
-    lost = counts.get('failed', 0) + counts.get('unreadable', 0) + counts.get('blocked', 0)
+    lost = counts.get('failed', 0) + counts.get('blocked', 0)
     if lost:
         return f'{of(lost)} returned no readable text'
     quotes = sum(counts.get(k, 0) for k in ('quote_missing', 'quote_ai', 'quote_other'))
@@ -300,7 +310,7 @@ def headline(result):
     named = counts.get('mentioned', 0)
     if named:
         return f"{of(named)} {verb(named, 'were', 'was')} not opened, but named on pages that were"
-    weak = sum(counts.get(k, 0) for k in ('unconfirmed', 'opened_ai', 'abstract_only', 'opened_part'))
+    weak = sum(counts.get(k, 0) for k in ('unreadable', 'unconfirmed', 'opened_ai', 'abstract_only', 'opened_part'))
     if weak:
         return f"{of(weak)} {verb(weak, 'were', 'was')} not confirmed as fully shown"
     return f"{'Every' if total != 1 else 'The'} cited link returned text" if total else 'This report cites no sources'

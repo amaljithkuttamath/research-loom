@@ -126,6 +126,18 @@ class AuditTests(Base):
         self.assertEqual(audit(report, self.project)['headline'], 'The cited link was not opened, but named on pages that were')
         self.assertEqual(self.labels('https://doi.org/10.1000/abc.12 https://doi.org/10.1000/abc'), ['not_recorded'] * 2)
 
+    def test_paper_read_through_europe_pmc(self):
+        self.hook(fetched('https://pubmed.ncbi.nlm.nih.gov/12345678/', 'Checking your browser'))
+        self.hook(fetched('https://epmc.example/search', '{"pmid":"12345678","pmcid":"PMC765","text":"' + PAGE + '"} 87654321'))
+        self.assertEqual(self.labels('"nine of twelve sites failed the first inspection" https://pubmed.ncbi.nlm.nih.gov/12345678/'),
+                         ['quote_copy', 'mentioned'])
+        self.assertEqual(self.labels('https://pmc.ncbi.nlm.nih.gov/articles/PMC765/ https://pubmed.ncbi.nlm.nih.gov/87654321/'),
+                         ['mentioned', 'not_recorded'])
+
+    def test_pdf_is_not_reported_as_a_failure(self):
+        self.hook(fetched('https://a.example/p.pdf', '%PDF-1.7'))
+        self.assertEqual(audit('https://a.example/p.pdf', self.project)['headline'], 'The cited link was not confirmed as fully shown')
+
     def test_browser_check_is_not_an_opened_source(self):
         self.hook(fetched('https://a.example/x', 'Checking your browser - reCAPTCHA'))
         self.assertEqual(self.labels('https://a.example/x'), ['blocked'])
