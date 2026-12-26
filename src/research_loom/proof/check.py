@@ -248,6 +248,11 @@ def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, 
         weakest = next((r for _, r in results if r.state == state), None)
         states[claim_id] = {'state': state, 'where': weakest.where if weakest else '',
                             'reason': reason_text(weakest.reason, weakest.part) if weakest and weakest.reason else '', 'marks': []}
+    for claim, claim_id in zip(claims, ids):
+        if states[claim_id]['state'] == 'conclusion' and not grounded(claim, claims):
+            states[claim_id].update(state='conclusion_unresolved', reason='nothing it points to has evidence')
+        elif states[claim_id]['state'] == 'limit' and not cite.states_a_limit(claim.text):
+            states[claim_id].update(state='no_evidence', reason='marked as a limit, but it states a finding')
     counts = tally(states, writer.values)
     ended = 'checked_offline' if offline else 'checked'
     found = facts([(i, c, states[i]['state']) for i, c in zip(ids, claims)]) if facts else []
@@ -300,9 +305,18 @@ class Earlier:
         return best[1], self.claims.pop(best[1])['rev'] + 1
 
 
+def grounded(claim, claims, seen=()):
+    """A conclusion needs a sentence with evidence of its own somewhere below it."""
+    for n in claim.parents:
+        parent = claims[n - 1]
+        if parent.evidence or parent.kind == 'conclusion' and n not in seen and grounded(parent, claims, (*seen, n)):
+            return True
+    return False
+
+
 def claim_state(claim, values):
     weakest = min(values, key=WEAKEST.index) if values else None
-    if claim.kind != 'from_source' and weakest in (None, 'located'):
+    if claim.kind != 'from_source' and weakest is None:
         return claim.kind  # a tag never hides a quote that needs a look
     if weakest:
         return weakest

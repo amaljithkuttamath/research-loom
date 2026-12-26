@@ -25,7 +25,7 @@ Findings, each sentence with its evidence.[^2]
 - Copy the quote from the page itself, 8 to 40 words, without changing or joining anything. Loom opens the address and looks for those exact words.
 - A search result snippet, or a summary your fetch tool wrote, is not the source's wording. Quote only text you saw as the page's own.
 - Give the address where those words stand: the PDF if you read the PDF, not the page that links to it.
-- Some sentences need no quote. Mark what they are at the end: `[from Q1, Q3]` for what you conclude from the findings under those headings, `[limit]` for what you could not find or check, `[background]` for common knowledge. Do not use these to avoid giving evidence.
+- Some sentences need no quote. Mark what they are at the end: `[from Q1, Q3]` for what you conclude from the findings under those headings, `[limit]` for what you could not find, open or check, `[background]` for common knowledge. What a study or article found is never a limit, even if you saw it only in a search result: open it and quote it, or name it as something you could not open and leave out what it found. A sentence with a quote needs no other mark.
 - If you could not find something out, say so and mark it `[limit]`. A stated gap makes a brief more useful, not weaker.
 
 Then run `rloom status`.

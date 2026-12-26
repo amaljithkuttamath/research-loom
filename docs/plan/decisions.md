@@ -37,6 +37,10 @@ What was in conflict between the six plans, what was chosen and why, and which f
 | C27 | The app came last (slice 12); the owner asked for a UI people work in | Its four main screens move to slice 5; the rest stay in slice 12 | A stated goal should not be the last thing built, and slice 5 already adds the read calls it needs | build-order, 06 (8) |
 | C28 | The joined plan folded ten skills into stage files, dropped swapping, several goals and paper runs, and left out experiment workflows without saying so | All restored or placed in `skills-and-features.md`; experiments become steps 13 and 14 | The owner asked where they had gone. Losing working behaviour silently is a defect | 01, records, build-order, README |
 | C29 | Sixteen similar projects read after the plan was joined (`comparison.md`) | Their findings are edited into the files above. Where C-rows disagree with `comparison.md`, the later file wins | The plan had gaps working code had already met | all |
+| C30 | Slice 2 as planned checked offline between rounds; an agent that quotes from a page Loom has not opened would then see only "could not check" | `status` opens the cited sources online and reuses what the run already fetched. The end-of-turn hook stays offline and is never counted as a round | The list between rounds has to be true to be useful | 01 (audit), 05 (hooks) |
+| C31 | Honest caveats ("I found no trial") counted as sentences without evidence, and agents deleted them to shorten the list | `[limit]` declares a stated gap and is shown neutrally. `[from Q1]` names a whole section, so it stays right when sentences are added. Open sentences that disappear are named on the page | Seen in the first two real runs | 03 (kinds), stage files |
+| C32 | 05 kept a snapshot at each prompt to see whether a draft changed | The hook compares the draft with the last report | One less hook, same answer | 05 (hooks) |
+| C33 | The slash command only named the skill, and a small model answered from search snippets instead | The command itself says to start the run first | Seen in one of twenty runs | 05 (commands) |
 
 ## 2. What is measured, what is a guess
 

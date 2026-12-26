@@ -98,6 +98,18 @@ class FlowTests(RunCase):
         self.assertEqual([(c['state'], c['from']) for c in view['claims']], [('conclusion', [2, 3, 4]), ('located', []), ('limit', []), ('located', [])])
         self.assertEqual(self.status(text.replace('Q1, Q2]', 'Q1, Q9]'))['loose_ends'][0]['kind'], 'conclusion_unresolved')
 
+    def test_tags_do_not_hide_a_claim_without_evidence(self):
+        self.begin()
+
+        def states(line, extra=''):
+            self.status(GOOD.replace('## Q2 Weather\n', line + '\n\n## Q2 Weather\n') + extra)
+            return [(c['state'], c['reason']) for c in ops.report(self.project, net=self.web).data['claims']][2]
+        self.assertEqual(states('A working paper reportedly finds a decline of 3 percent after a year. [limit]')[0], 'no_evidence')
+        self.assertEqual(states('I could not open the working paper on the later decline. [limit]')[0], 'limit')
+        self.assertEqual(states('Keine der Studien hat das bisher für kleine Betriebe untersucht. [limit]')[0], 'limit')
+        self.assertEqual(states('Nine of the sites had to be inspected again later.[^1] [from Q1]')[0], 'located')
+        self.assertEqual(states('So the sites are in a poor state on the whole. [from Q3]', '\n## Q3 Causes\nThe owners had saved money on every repair.\n')[0], 'conclusion_unresolved')
+
     def test_a_deleted_open_sentence_is_named_on_the_page(self):
         self.begin()
         self.status(GOOD.replace('## Q2', 'Every inspector was bribed by the owners.\n\n## Q2'))

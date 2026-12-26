@@ -18,6 +18,9 @@ ABBREVIATED = re.compile(r'(?i)(?:\b(?:et al|e\.g|i\.e|etc|vs|cf|fig|figs|eq|eqs
 END = re.compile(r'[.!?。！？]+["”’»」)\]*_]*')
 AFTER = re.compile(r'(?i)(?:\s*(?:\[\^[^\]\s]+\]|\[(?:background|pending|limit|from\s[^\[\]]{1,80})\]|\[\d{1,3}(?:\s*[,;–-]\s*\d{1,3})*\](?!\()))+')
 ANSWER = re.compile(r'(?i)\W*(?:\d+[.)]\s*)?(?:the\s+)?(?:(?:short|quick|direct|brief)\s+)?answers?(?:\s+to\s+the\s+question|\s+in\s+(?:short|brief))?\s*(?:[:(–—-].*)?\W*$')
+ABSENCE = re.compile(r"(?i)\b(?:no|not|none|nothing|nobody|never|neither|nor|cannot|without|only|unable|failed|lacks?|lacking|missing|absent|limited|limits?|limitations?|"
+                     r"unknown|unclear|unverified|unread|unresolved|untested|unconfirmed|unavailable|uncertain|tentative|incomplete|too\s+few|remains?\s+open|gaps?|refused|partly|partial|in\s+part|rather\s+than)\b|n['’]t\b")
+ENGLISH = re.compile(r'(?i)\b(?:the|of|and|is|was|were|are|that|with|this)\b')
 SUB = re.compile(r"\W*(?:\d+[.)]\s*)?(?:sub-?)?(?:question\s+)?Q(\d{1,2})\b(?!\s+(?:FY\s*)?(?:['’]\d\d|(?:19|20)\d\d)\b)", re.I)  # not "Q3 2024"
 FORMAT = ('After each sentence that states something from a source, put a footnote mark like [^1], and at the end of the file '
           'define it as: [^1]: "exact words copied from the source" https://address-of-that-source')
@@ -284,6 +287,12 @@ def read_evidence(claim, block, a, b, links, notes, numbered):
         for s, e, u in here:
             if u not in [x.addresses[0] for x in claim.evidence]:
                 claim.evidence.append(Evidence('address_only', '', [u], (block.at(s), block.at(e - 1) + 1)))
+
+
+def states_a_limit(text):
+    """Does it say something is missing? A finding with [limit] behind it is still a finding. Only English can be judged."""
+    plain = NOTE.sub('', FLAG.sub('', LINK.sub(lambda m: m[1], text)))
+    return bool(ABSENCE.search(plain)) or not ENGLISH.search(plain)
 
 
 def count_cited(markdown):

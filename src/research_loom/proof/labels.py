@@ -10,7 +10,7 @@ LABELS = {
     'source_only': ('Cites a source, but not which words', 'The sentence names a source without quoting it, so there are no words to look for.', 'dashed', 'look'),
     'no_evidence': ('No evidence given', 'The writer cited nothing for this sentence.', 'wavy', 'gap'),
     'conclusion': ('Conclusion', 'Drawn by the writer from other sentences in this report.', 'double', 'neutral'),
-    'conclusion_unresolved': ('Conclusion with a missing reference', 'It points to a sentence that is not in this report.', 'double', 'look'),
+    'conclusion_unresolved': ('Conclusion without support', 'It points to nothing in this report that has evidence.', 'double', 'look'),
     'background': ('Background', "The writer's own knowledge, not checked.", 'none', 'neutral'),
     'limit': ('Limit stated', 'The writer says what could not be established or checked.', 'none', 'neutral'),
     'pending': ('Result pending', 'The writer marked this result as not available yet.', 'none', 'neutral'),
@@ -63,8 +63,9 @@ def summary(counts):
         if rows[key]:
             out.append(f'{rows[key]} {text}')
     tail = []
-    for key, text in (('source_only', 'cite{s} a source without quoting it'), ('no_evidence', 'give{s} no evidence')):
-        n = counts[key]
+    for key, text in (('source_only', 'cite{s} a source without quoting it'), ('no_evidence', 'give{s} no evidence'),
+                      ('limit', 'state{s} a limit')):
+        n = counts.get(key)
         if n:
             tail.append(f"{n} sentence{'' if n == 1 else 's'} {text.format(s='s' if n == 1 else '')}")
     return '. '.join(x for x in (', '.join(out).capitalize() if out else '', '. '.join(tail)) if x) + ('.' if out or tail else '')
