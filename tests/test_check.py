@@ -87,6 +87,11 @@ class CiteTests(unittest.TestCase):
         self.claims('This is a sentence of words. ' + '[1](https://a.example/x)' * 40 + ' and then lower case')
         self.assertLess(time.monotonic() - began, 1)
 
+    def test_a_tag_belongs_to_the_sentence_before_it(self):
+        claims = self.claims('## Q1 One\nIt rose a little in most places that year.[from Q1, C2] A study found that it rose by nine points there.[^1] '
+                             'Nobody has checked the other places yet. [limit] The last sentence stands here on its own.\n\n[^1]: "nine of twelve sites failed" https://a.example/x')
+        self.assertEqual([(c.kind, len(c.evidence)) for c in claims], [('conclusion', 0), ('from_source', 1), ('limit', 0), ('from_source', 0)])
+
     def test_declared_kinds(self):
         claims = self.claims('Sites often fail the first check. [background]\n\nSo the rule should change soon. [from 1]\n\nAnd this follows as well too. [from 9]')
         self.assertEqual([c.kind for c in claims], ['background', 'conclusion', 'conclusion_unresolved'])

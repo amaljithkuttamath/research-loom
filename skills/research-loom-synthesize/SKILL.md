@@ -13,4 +13,4 @@ For each research paper, explain the method and how the authors validated it, th
 
 Deliver a per-goal synthesis, claim-evidence map, access/quality limits, and prioritized gaps. Route terminology/coverage gaps to search planning; route a changed question to narrowing and user confirmation. Otherwise state whether evidence supports the requested deliverable and return the synthesis to the orchestrator. Finish at synthesis for a research brief; suggest outlining only when a paper is requested. Do not assert novelty or causal conclusions beyond the evidence.
 
-When invoked by Research Loom, return paper/search/claim records matching [the shared paper data contract](../research-loom/references/paper-data.md). The orchestrator merges and validates them.
+In a Research Loom run, findings go into the report file with their quotes, and Loom keeps the records. In a project that uses `research.json`, return records matching [the shared paper data contract](../research-loom/references/paper-data.md) for the orchestrator to merge.

@@ -12,6 +12,7 @@ LABELS = {
     'conclusion': ('Conclusion', 'Drawn by the writer from other sentences in this report.', 'double', 'neutral'),
     'conclusion_unresolved': ('Conclusion with a missing reference', 'It points to a sentence that is not in this report.', 'double', 'look'),
     'background': ('Background', "The writer's own knowledge, not checked.", 'none', 'neutral'),
+    'limit': ('Limit stated', 'The writer says what could not be established or checked.', 'none', 'neutral'),
     'pending': ('Result pending', 'The writer marked this result as not available yet.', 'none', 'neutral'),
 }
 WEAKEST = ['not_located', 'other_source', 'wording_differs', 'could_not_check', 'located']

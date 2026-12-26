@@ -2,7 +2,7 @@
 
 Runs on PostToolUse and PostToolUseFailure. It must never disturb a session, so
 it prints nothing and always exits 0. It records nothing unless recording was
-started in the project with `loom init`.
+started in the project, by saying yes when a run asked or with `loom init`.
 """
 import fnmatch
 import json
@@ -84,6 +84,8 @@ def main():
         event = json.loads(sys.stdin.buffer.read().decode('utf-8', 'replace'))
         ledger = find_ledger(os.environ.get('CLAUDE_PROJECT_DIR') or event.get('cwd') or '.')
         if ledger:
+            (ledger.root.parent / 'runs').mkdir(exist_ok=True)
+            (ledger.root.parent / 'runs' / '.hooks').touch()  # proof that hooks run here
             for item in convert(event, ledger.settings()):
                 ledger.add(**item)
     except Exception as error:  # noqa: BLE001 - recording must never break the session

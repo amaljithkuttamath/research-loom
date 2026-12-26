@@ -1,4 +1,4 @@
-"""rloom: check a report against the sources it cites."""
+"""rloom: research a question, and check a report against the sources it cites."""
 import argparse
 import json
 from pathlib import Path
@@ -6,11 +6,13 @@ import sys
 
 from . import __version__, ops
 from .errors import LoomError
+from .proof.labels import LABELS, headline, summary
 
 ORDER = ('not_located', 'other_source', 'wording_differs', 'conclusion_unresolved', 'could_not_check', 'source_only', 'no_evidence')
 
 
-def show(view, everything=False, out=sys.stdout):
+def show(view, everything=False, out=None):
+    out = out or sys.stdout
     print(view['headline'], file=out)
     if view['summary']:
         print(view['summary'], file=out)
@@ -30,7 +32,29 @@ def show(view, everything=False, out=sys.stdout):
                 print(f"       {claim['reason']}", file=out)
         if len(claims) > 8 and not everything:
             print(f'       and {len(claims) - 8} more (--all shows them)', file=out)
-    print(f"\n{view['header_lines'][0]}", file=out)
+    print('\n' + '\n'.join(view['header_lines']), file=out)
+
+
+def show_status(state, out=None):
+    out = out or sys.stdout
+    print(f"Run {state['run_id']}: {state['question']}", file=out)
+    print(f"Plan:   {state['paths']['plan']}\nReport: {state['paths']['draft']}", file=out)
+    for problem in state['problems']:
+        print(f'Plan problem: {problem}', file=out)
+    if state['counts']:
+        print(f"Draft {state['round']}: {headline(state['counts'])}. {summary(state['counts'])}", file=out)
+    items = sorted(state['loose_ends'], key=lambda i: not i['key'])
+    for item in items[:25]:
+        place = f"C{item['n']}" if item['n'] else ''
+        name = LABELS[item['kind']][0] if item['kind'] in LABELS else {'single_source': 'One source only'}.get(item['kind'], 'Gap')
+        print(f"  {place:<4} {name}{' (' + item['reason'] + ')' if item.get('reason') else ''}: {item['text']}", file=out)
+    if len(items) > 25:
+        print(f'  and {len(items) - 25} more', file=out)
+    for ask in state['ask_user']:
+        if ask['about'] == 'recording' and state['round']:
+            continue  # asked at the start; `report` reminds once more
+        print(f"\nASK THE USER, in these words: {ask['question']}\n  Then record the answer: {ask['record']}", file=out)
+    print(f"\nNext stage: {state['stage']}. {state['why']}\nInstructions: rloom guide {state['stage']}", file=out)
 
 
 def main(argv=None):
@@ -44,7 +68,31 @@ def main(argv=None):
     command.add_argument('--offline', action='store_true', help='use only text stored by earlier checks')
     command.add_argument('--json', action='store_true', help='print data instead of text')
     command.add_argument('--all', action='store_true', help='list every sentence that needs a look')
+    command = commands.add_parser('start', help='begin a research run')
+    command.add_argument('question')
+    command.add_argument('--kind', default='brief', choices=['brief', 'literature_review'])
+    command.add_argument('--depth', default='auto', choices=['auto', 'quick', 'standard', 'deep'])
+    command.add_argument('--goal', help='a goal id from .research-loom/config.json, to use the skills chosen for it')
+    command = commands.add_parser('status', help='check the draft and say what the run needs next')
+    command.add_argument('--answers', help='what the user answered when asked about the question')
+    command.add_argument('--confirmed', choices=['yes', 'no'], help='whether the user agreed to the sub-questions')
+    commands.add_parser('report', help='finish the run and write the page')
+    command = commands.add_parser('guide', help='instructions for one stage')
+    command.add_argument('stage')
+    command = commands.add_parser('consent', help='record whether tool results may be recorded in this project')
+    command.add_argument('--capture', choices=['yes', 'no'], required=True)
+    commands.add_parser('purge', help='delete stored page text, events and checks')
+    for name, command in commands.choices.items():
+        if name != 'check':
+            command.add_argument('--project', type=Path, default=Path('.'))
+        if name in ('status', 'report'):
+            command.add_argument('--run', help='a run id, if not the current one')
+            command.add_argument('--offline', action='store_true', help='use only text stored earlier')
+        if name in ('start', 'status', 'report'):
+            command.add_argument('--json', action='store_true', help='print data instead of text')
     args = parser.parse_args(argv)
+    if args.command != 'check':
+        return research(args)
     text = sys.stdin.read() if args.report == '-' else Path(args.report).read_text(encoding='utf-8-sig')
     report = ops.check(text, args.project, offline=args.offline, name=Path(args.report).name if args.report != '-' else 'Report')
     if args.output:
@@ -53,6 +101,31 @@ def main(argv=None):
     if args.output:
         print(f'Wrote {args.output}', file=sys.stderr)
     return 1 if report.data['loose_ends'] else 0
+
+
+def research(args):
+    if not args.project.is_dir():
+        raise LoomError(f'{args.project} is not a folder')
+    if args.command == 'guide':
+        print(ops.guide(args.stage, args.project))
+    elif args.command == 'consent':
+        ops.consent(args.project, capture=args.capture == 'yes')
+        print('Recording is on for this project. `rloom purge` deletes what was recorded.' if args.capture == 'yes'
+              else 'Nothing your tools show will be recorded in this project.')
+    elif args.command == 'purge':
+        from loom_capture.cli import main as capture
+        return capture(['purge', '--project', str(args.project)])
+    elif args.command == 'report':
+        report = ops.report(args.project, args.run, offline=args.offline)
+        print(json.dumps(report.data, indent=2, ensure_ascii=False)) if args.json else show(report.data)
+        if report.ask:
+            print(f"\nNot answered yet. ASK THE USER, in these words: {report.ask['question']}\n  Then record the answer: {report.ask['record']}")
+        print(f'\nPage: {report.page.as_uri()}\nGive the user this page address with your answer.', file=sys.stderr if args.json else sys.stdout)
+    else:
+        state = ops.start(args.question, args.project, kind=args.kind, depth=args.depth, goal=args.goal) if args.command == 'start' else ops.status(
+            args.project, args.run, answers=args.answers, confirmed=None if args.confirmed is None else args.confirmed == 'yes', offline=args.offline)
+        print(json.dumps(state, indent=2, ensure_ascii=False)) if args.json else show_status(state)
+    return 0
 
 
 def run():

@@ -54,4 +54,42 @@ def check(markdown, project=None, *, offline=False, name='Report', net=None):
     return CheckedReport(view, name)
 
 
-OPS = {'check': check}
+def start(question, project='.', *, kind='brief', depth='auto', goal=None):
+    """Open a research run and say what to do first."""
+    from .engine import run
+    return run.status(run.start(question, project, kind, depth, goal))
+
+
+def status(project='.', run_id=None, *, plan=None, draft=None, answers=None, confirmed=None, offline=False, net=None):
+    """What the current run still needs. Reads the plan and draft files again each time."""
+    from .engine import run
+    return run.status(run.find(project, run_id), net, plan, draft, answers, confirmed, offline)
+
+
+def report(project='.', run_id=None, *, offline=False, net=None):
+    """Finish the run: check the report, store it, write the page."""
+    from .engine import run
+    held = run.find(project, run_id)
+    result = CheckedReport(run.finish(held, net, offline), held['question'])
+    result.page = held.file('page')
+    result.ask = run.ASK if held['capture'] == 'unasked' else None
+    return result
+
+
+def guide(stage, project='.'):
+    """Instructions for one stage."""
+    from .engine.guide import guide as read
+    from .engine import run
+    from .records.store import Store, find_project
+    home = find_project(project)
+    held = run.active(Store(home), run.session()) if home else None
+    return read(stage, home or project, held['goal'] if held else None)
+
+
+def consent(project='.', *, capture):
+    """Keep the user's answer about recording what tools show the agent. Asked once per project."""
+    from .engine import run
+    return run.capture_state(run.consent(project, capture))
+
+
+OPS = {'start': start, 'status': status, 'guide': guide, 'check': check, 'report': report, 'consent': consent}

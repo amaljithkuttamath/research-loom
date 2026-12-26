@@ -1,5 +1,7 @@
 import importlib.util
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -19,6 +21,12 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(len(list(self.dest.glob('*/SKILL.md'))),10)
         self.assertTrue((self.dest/'research-loom/scripts/project_config.py').exists())
         self.assertEqual(module.install(self.dest)['new_skills'],0)
+    def test_the_installed_skill_can_run_its_command(self):
+        module.install(self.dest)
+        command=self.dest/'research-loom/src/rloom.py'
+        done=subprocess.run([sys.executable,str(command),'guide','plan','--project',self.temp.name],capture_output=True,text=True,cwd=self.temp.name)
+        self.assertEqual(done.returncode,0,done.stderr);self.assertIn('skill `research-loom-search-plan`',done.stdout)
+        self.assertTrue(list((self.dest/'research-loom/vendor').glob('pypdf*.whl')))
     def test_conflicts_stop_before_other_writes(self):
         folder=self.dest/'research-loom';folder.mkdir(parents=True)
         path=folder/'SKILL.md';path.write_text('existing custom skill')

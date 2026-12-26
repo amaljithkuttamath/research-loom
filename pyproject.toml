@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "research-loom"
 dynamic = ["version"]
-description = "Check a research report's quotes against the sources it cites."
+description = "Research a question, and check every quote against the sources it cites."
 requires-python = ">=3.9"
 license = "MIT"
 dependencies = ["pypdf>=5.1"]
@@ -20,9 +20,15 @@ loom = "loom_capture.cli:run"
 [tool.setuptools.dynamic]
 version = {attr = "research_loom.__version__"}
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["loom_capture", "loom_capture.adapters", "research_loom", "research_loom.engine", "research_loom.experience", "research_loom.hooks",
+  "research_loom.proof", "research_loom.records", "research_loom.sources", "research_loom._skills"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"research_loom._skills" = "skills"
 
 [tool.setuptools.package-data]
 loom_capture = ["page.html"]
 research_loom = ["experience/page.html"]
+"research_loom._skills" = ["**/*.md", "**/*.json", "**/*.py", "**/*.yaml"]

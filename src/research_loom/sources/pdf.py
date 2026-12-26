@@ -2,7 +2,9 @@
 import io
 import logging
 import re
+from pathlib import Path
 import statistics
+import sys
 import time
 import unicodedata
 
@@ -15,7 +17,11 @@ def read(data, seconds=SECONDS):
     try:
         import pypdf
     except ImportError:
-        return [], 'unsupported_type'
+        try:  # a plugin install has no pip step, so it carries its own copy
+            sys.path += [str(p) for p in (Path(__file__).resolve().parents[3] / 'vendor').glob('*.whl') if str(p) not in sys.path]
+            import pypdf
+        except ImportError:
+            return [], 'unsupported_type'
     logging.getLogger('pypdf').setLevel(logging.CRITICAL)
     began, pages = time.monotonic(), []
     try:

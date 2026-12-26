@@ -12,6 +12,8 @@ import urllib.request
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 import zlib
 
+from ..records import kv
+
 AGENT = 'ResearchLoom/0.2 (checks quotations in reports)'
 MAX_BYTES, CONNECT, TOTAL, MAX_REDIRECTS, INTERVAL = 25_000_000, 10, 30, 5, 1.0
 BLOCKED = {401, 402, 403, 405, 406, 429, 451}
@@ -177,13 +179,21 @@ def _once(url, deadline, accept, limit):
 class Net:
     """Fetches pages politely: one request a second to each host, robots.txt respected."""
 
-    def __init__(self, interval=INTERVAL, robots=True, once=_once):
+    def __init__(self, interval=INTERVAL, robots=True, once=_once, shared=None):
+        self.shared = shared  # a file, so several Loom processes together still ask a site once a second
         self.interval, self.use_robots, self.once = interval, robots, once
         self.lock, self.next, self.rules, self.rule_locks = threading.Lock(), {}, {}, {}
 
     def wait(self, host, deadline):
         with self.lock:
             at = max(time.monotonic(), self.next.get(host, 0))
+            if self.shared:
+                with kv.locked(self.shared) as values:  # wall-clock time is the only clock processes share
+                    clock, now = values.setdefault('hosts', {}), time.time()
+                    for name in [n for n, t in clock.items() if not now - 60 < t < now + 300]:
+                        del clock[name]
+                    at = max(at, time.monotonic() + clock.get(host, 0) - now)
+                    clock[host] = now + at - time.monotonic() + self.interval
             self.next[host] = at + self.interval
         time.sleep(max(0, min(at - time.monotonic(), max(0, deadline - time.monotonic()))))
 

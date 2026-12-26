@@ -46,3 +46,8 @@ def is_record_page(url):
     """Pages that describe a paper without holding it."""
     key, variant = canonical(url)
     return key.startswith('pmid:') or (key.startswith('arxiv:') and variant == 'abs')
+
+
+def is_work(key):
+    """A paper with an identity of its own, wherever it is hosted."""
+    return key.startswith(('arxiv:', 'doi:', 'pmid:', 'pmc:'))

@@ -1,4 +1,5 @@
 """Check every quote in a report against the text of the source beside it. No model takes part."""
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 import re
@@ -6,7 +7,7 @@ import secrets
 import threading
 
 from ..redact import clean_url, redact
-from ..sources.address import canonical, version
+from ..sources.address import canonical, is_work, version
 from ..sources.load import Copy, Part, as_record, from_events, from_response, plain_markdown
 from ..sources.versions import copies as other_copies
 from ..records.store import now, passage_id, source_id
@@ -17,6 +18,9 @@ from .match import Stream, closest, locate, long_enough, words
 CHECKER = {'name': 'quote_located', 'version': 1}
 CLOSE = 0.3
 CONTEXT = 300
+SAME = .8  # share of words two drafts of one sentence have in common
+MOVES = {'no_evidence': 'cite', 'source_only': 'requote', 'wording_differs': 'requote', 'other_source': 'requote', 'not_located': 'requote',
+         'conclusion_unresolved': 'cite', 'could_not_check': 'none'}
 
 
 @dataclass
@@ -36,7 +40,8 @@ class Result:
 class Shelf:
     """Every text Loom has for the works a report cites."""
 
-    def __init__(self, net, events=(), read=None, stored=None, offline=False):
+    def __init__(self, net, events=(), read=None, stored=None, offline=False, recent=None):
+        self.recent = recent or {}  # what this run already fetched: {key: source records}
         self.net, self.events, self.read, self.stored, self.offline = net, list(events), read, stored or {}, offline
         self.held, self.more, self.streams, self.lock = {}, {}, {}, threading.Lock()
 
@@ -47,8 +52,11 @@ class Shelf:
             found = [self.restore(r) for r in self.stored.get(key, [])]
             found = [c for c in found if c] or [Copy(address, key, reason='offline')]
         else:
+            held = [r for r in self.recent.get(key, []) if r['origin'] == 'loom_fetch' and (r['address'] == clean_url(address) or r['route'] != 'cited')]
+            found = [c for c in map(self.restore, held) if c]
             try:
-                found = [from_response(self.net.get(address))]
+                if not any(c.route == 'cited' for c in found):
+                    found.append(from_response(self.net.get(address)))
             except Exception as error:  # one odd page must not lose the whole report
                 found = [Copy(address, key, reason='unreadable_page', detail=type(error).__name__)]
         with self.lock:  # a work can be cited by several addresses
@@ -59,7 +67,7 @@ class Shelf:
 
     def load_more(self, address):
         key, found = canonical(address)[0], []
-        if (key, version(address)) in self.more:
+        if (key, version(address)) in self.more or any(r['route'] != 'cited' for r in self.recent.get(key, [])):
             return
         try:
             for copy in () if self.offline else other_copies(address, key, self.net):
@@ -70,11 +78,12 @@ class Shelf:
         self.more[key, version(address)] = found
 
     def restore(self, record):
-        text = self.stored['read'](record['text_sha256'])
-        if not text:
-            return None
+        text = (self.stored or self.recent)['read'](record['text_sha256'])
+        if not text and (record['text_sha256'] or record['reason'] in ('', 'fetch_failed', 'offline')):
+            return None  # deleted, or a failure worth trying again
         return Copy(record['address'], record['key'], text, [Part(**p) for p in record['parts']], record.get('markers'),
-                    record.get('title', ''), record['route'], record['origin'])
+                    record.get('title', ''), record['route'], record['origin'], record['reason'], record['detail'],
+                    record.get('fetch') or {}, record.get('identity') or {})
 
     def copies(self, address):
         key = canonical(address)[0]
@@ -103,10 +112,6 @@ class Shelf:
                     where = 'harness_copy_only' if own else 'harness_copy_only_fetch_failed'
                 return Result('located', where, copy=copy, span=(hit.start, hit.end), tier=hit.tier, notes=hit.notes)
         return None
-
-
-def is_work(key):
-    return key.startswith(('arxiv:', 'doi:', 'pmid:', 'pmc:'))
 
 
 def judge(evidence, shelf, everything):
@@ -171,9 +176,14 @@ def nearest(sentence, copies):
     return best[1:] if best[1] else None
 
 
-def run(markdown, store, net, events=(), read=None, offline=False):
-    """Check a report and store the run. Returns the run id."""
+def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, final=True, facts=None):
+    """Check a report and store the result. Returns the run id.
+
+    Inside a research run, pass its id: pages it already fetched are reused and sentences keep their identity.
+    `facts` turns the checked sentences into the engine's own loose ends, which are stored beside the quote checks.
+    """
     parsed, claims = cite.parse(markdown)
+    earlier = store.view(run_id) if run_id else None
     order, fetch = {}, {}
     for claim in claims:
         for evidence in claim.evidence:
@@ -183,7 +193,10 @@ def run(markdown, store, net, events=(), read=None, offline=False):
                 # One page has one key, but a work has several addresses and versions, and one may be blocked.
                 fetch.setdefault((key, clean_url(address) if is_work(key) and not offline else ''), address)
     stored = {**store.stored_copies(), 'read': store.text} if offline else None
-    shelf = Shelf(net, events, read, stored, offline)
+    recent = {'read': store.text} if earlier else {}
+    for record in earlier['Source'].values() if earlier else ():
+        recent.setdefault(record['key'], []).append(record)
+    shelf = Shelf(net, events, read, stored, offline, recent)
     everything = list(order.values())
     rows = [(claim, evidence) for claim in claims for evidence in claim.evidence]
     with ThreadPoolExecutor(8) as pool:
@@ -194,16 +207,16 @@ def run(markdown, store, net, events=(), read=None, offline=False):
                 for address in evidence.addresses[:3]:
                     need[canonical(address)[0], version(address)] = address
         list(pool.map(shelf.load_more, need.values()))
-    run_id = store.new_run(question='', kind='check_only', stage='check', harness='', partial=False)
-    writer = Writer(store, run_id, shelf)
+    run_id = run_id or store.new_run(question='', kind='check_only', stage='check', harness='', partial=False)
+    writer = Writer(store, run_id, shelf, earlier)
+    before = Earlier(earlier)
     shown, removed = redact(markdown)
 
     def place(at):  # offsets into the text that is stored, which has any secrets taken out
         return min(len(redact(markdown[:at])[0]), len(shown)) if removed else at
-    states, ids = {}, []
-    for claim in claims:
-        claim_id = 'c-' + secrets.token_hex(5)
-        ids.append(claim_id)
+    states, named = {}, [before.match(claim) for claim in claims]  # first, because an answer points to sentences below it
+    ids = [claim_id for claim_id, _ in named]
+    for claim, (claim_id, rev) in zip(claims, named):
         results, evidence_rows = [], []
         for n, evidence in enumerate(claim.evidence, 1):
             row = {'n': n, 'route': evidence.route, 'quote': redact(evidence.quote)[0],
@@ -221,25 +234,70 @@ def run(markdown, store, net, events=(), read=None, offline=False):
         state = claim_state(claim, [r.state for _, r in results])
         store.add(run_id, 'Claim', claim_id, by='model', run_id=run_id, n=claim.n, text=redact(claim.text)[0], block=claim.block,
                   span={'start': place(claim.start), 'end': place(claim.end)}, kind=claim.kind, evidence=evidence_rows,
-                  from_claims=[ids[n - 1] for n in claim.parents if n <= len(ids)])
+                  from_claims=[ids[n - 1] for n in claim.parents if n <= len(ids)], rev=rev, section=claim.section, key=claim.key,
+                  sub_question_id=claim.sub_question or None)
         for n, result in results:
-            store.add(run_id, 'Check', f'k-{claim_id[2:]}-{n}', subject_id=claim_id, subject_rev=1, kind='quote_located',
+            store.add(run_id, 'Check', f'k-{claim_id[2:]}-{n}', rev=rev, subject_id=claim_id, subject_rev=rev, kind='quote_located',
                       value=result.state, where=result.where, reason_code=result.reason or None, part=result.part,
                       evidence_n=n, notes=result.notes, share=round(result.share, 2), checker=CHECKER)
         if state == 'source_only':
             near = nearest(claim.text, [c for e in claim.evidence for c in shelf.copies(e.addresses[0]) if c.text])
             if near:
-                store.add(run_id, 'Check', f'k-{claim_id[2:]}-near', subject_id=claim_id, subject_rev=1, kind='nearest_passage',
+                store.add(run_id, 'Check', f'k-{claim_id[2:]}-near', rev=rev, subject_id=claim_id, subject_rev=rev, kind='nearest_passage',
                           value='found', passage_ids=[writer.passage(near[0], *near[1])], checker=CHECKER)
         weakest = next((r for _, r in results if r.state == state), None)
         states[claim_id] = {'state': state, 'where': weakest.where if weakest else '',
                             'reason': reason_text(weakest.reason, weakest.part) if weakest and weakest.reason else '', 'marks': []}
     counts = tally(states, writer.values)
     ended = 'checked_offline' if offline else 'checked'
-    store.add(run_id, 'Report', 'rep-' + run_id[2:], run_id=run_id, final=True, markdown=shown, claim_ids=ids, states=states,
-              counts=counts, ended=ended, loose_ends=[i for i in ids if states[i]['state'] in FIXABLE],
+    found = facts([(i, c, states[i]['state']) for i, c in zip(ids, claims)]) if facts else []
+    turn = before.report + 1
+    removed_open = before.removed + [c['text'] for i, c in before.claims.items() if before.states[i]['state'] in FIXABLE]
+    for n, fact in enumerate(found):
+        store.add(run_id, 'Check', f'k-{turn}-{n}-{fact["kind"]}', subject_id=fact['subject_id'], subject_rev=turn, kind=fact['kind'],
+                  value='fail', note=fact['text'], checker={'name': 'engine', 'version': 1})
+        if fact['subject_id'] in states:
+            states[fact['subject_id']]['marks'].append(fact['kind'])
+    store.add(run_id, 'Report', 'rep-' + run_id[2:], rev=turn, run_id=run_id, final=final, markdown=shown, claim_ids=ids, states=states,
+              counts=counts, ended=ended, loose_ends=loose_ends(ids, claims, states) + found, source_ids=sorted(writer.used),
+              removed=[t for t in dict.fromkeys(removed_open) if t not in {redact(c.text)[0] for c in claims}],
               blocks=[{'type': b.type, 'start': place(b.at(0)), 'end': place(b.at(len(b.text) - 1) + 1)} for b in parsed if b.text])
     return run_id
+
+
+def loose_ends(ids, claims, states):
+    """Every sentence that is not settled, as items the engine, the hooks and the page all read."""
+    out = []
+    for claim_id, claim in zip(ids, claims):
+        state = states[claim_id]
+        if state['state'] in FIXABLE or state['state'] == 'could_not_check':
+            out.append({'kind': state['state'], 'subject_id': claim_id, 'text': ' '.join(redact(claim.text)[0].split())[:200],
+                        'reason': state['reason'], 'next_move': MOVES[state['state']], 'fixable': state['state'] in FIXABLE,
+                        'n': claim.n, 'key': claim.key})
+    return out
+
+
+class Earlier:
+    """The last draft of this run, so an edited sentence keeps its id."""
+
+    def __init__(self, held):
+        self.report, self.claims, self.states, self.removed = 0, {}, {}, []
+        if held and held['Report']:
+            last = max(held['Report'].values(), key=lambda r: r['rev'])
+            self.report, self.states, self.removed = last['rev'], last['states'], last.get('removed', [])
+            self.claims = {i: held['Claim'][i] for i in last['claim_ids'] if i in held['Claim']}
+
+    def match(self, claim):
+        """(id, revision): the same words, or at least 80% of them, are the same sentence."""
+        mine, best = Counter(words(claim.text.lower())), (0, None)
+        for claim_id, old in self.claims.items():
+            theirs = Counter(words(old['text'].lower()))
+            share = 1 if old['text'] == claim.text else sum((mine & theirs).values()) / max(sum(mine.values()), sum(theirs.values()), 1)
+            if share > best[0]:
+                best = (share, claim_id)
+        if best[0] < SAME:
+            return 'c-' + secrets.token_hex(5), 1
+        return best[1], self.claims.pop(best[1])['rev'] + 1
 
 
 def claim_state(claim, values):
@@ -255,14 +313,15 @@ def tally(states, values):
     held = [s['state'] for s in states.values()]
     rows = {key: values.count(key) for key in WEAKEST}
     return {'sentences': len(held), 'rows': {'total': len(values), **rows},
-            **{key: held.count(key) for key in ('no_evidence', 'source_only', 'pending', 'conclusion', 'background')}}
+            **{key: held.count(key) for key in ('no_evidence', 'source_only', 'pending', 'conclusion', 'background', 'limit')}}
 
 
 class Writer:
     """Stores sources and passages the first time they are used."""
 
-    def __init__(self, store, run_id, shelf):
+    def __init__(self, store, run_id, shelf, earlier=None):
         self.store, self.run_id, self.shelf, self.done, self.values = store, run_id, shelf, {}, []
+        self.used, self.known = set(), {k: earlier[k] for k in ('Source', 'Passage')} if earlier else {'Source': {}, 'Passage': {}}
 
     def held(self, address):
         for copy in self.shelf.copies(address):
@@ -275,15 +334,18 @@ class Writer:
             markers = copy.markers if copy.markers is None else [list(m) for m in copy.markers]
             fields = as_record(copy)
             fields['address'] = clean_url(copy.address)
-            self.store.add(self.run_id, 'Source', record_id, **fields, markers=markers, complete=copy.complete,
-                           text_sha256=digest, fetched_at=now())
+            old = self.known['Source'].get(record_id)
+            if old is None or (old['reason'], old['detail']) != (fields['reason'], fields['detail']):
+                self.store.add(self.run_id, 'Source', record_id, rev=old['rev'] + 1 if old else 1, **fields, markers=markers, complete=copy.complete,
+                               text_sha256=digest, fetched_at=now())
+            self.used.add(record_id)
             self.done[id(copy)] = record_id, digest
         return self.done[id(copy)]
 
     def passage(self, copy, start, end):
         record_id, _ = self.source(copy)
         name = passage_id(record_id, start, end)
-        if name not in self.done:
+        if name not in self.done and name not in self.known['Passage']:
             self.done[name] = True
             part = copy.part_at(start)
             before, after = copy.text[max(0, start - CONTEXT):start], copy.text[end:end + CONTEXT]

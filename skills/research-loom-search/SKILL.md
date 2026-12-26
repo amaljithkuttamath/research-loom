@@ -11,4 +11,4 @@ Record exact query, source/interface, date, filters, accessible coverage, and se
 
 Refine queries using observed terminology; record refinements and why. Follow references/citations when useful. Deduplicate within the branch without erasing original hits or version information. Return unresolved gaps, access failures, and next-query suggestions. Do not claim exhaustive coverage unless the documented protocol and actual execution support it.
 
-When invoked by Research Loom, return paper/search/claim records matching [the shared paper data contract](../research-loom/references/paper-data.md). The orchestrator merges and validates them.
+In a Research Loom run, findings go into the report file with their quotes, and Loom keeps the records. In a project that uses `research.json`, return records matching [the shared paper data contract](../research-loom/references/paper-data.md) for the orchestrator to merge.

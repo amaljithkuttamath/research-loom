@@ -1,6 +1,20 @@
 {
-  "description": "Records which sources the agent opened, only in projects where you ran `loom init`.",
+  "description": "Tells the agent the Research Loom command, writes the page when a run ends, and records which sources the agent opened only in projects where you said yes.",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/src/research_loom/hooks/claude_code.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "WebFetch|WebSearch|Read|Grep|Bash|mcp__.*",
@@ -8,7 +22,9 @@
           {
             "type": "command",
             "command": "python3",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/src/loom_capture/adapters/claude_code.py"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/src/loom_capture/adapters/claude_code.py"
+            ],
             "timeout": 10
           }
         ]
@@ -21,8 +37,24 @@
           {
             "type": "command",
             "command": "python3",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/src/loom_capture/adapters/claude_code.py"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/src/loom_capture/adapters/claude_code.py"
+            ],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/src/research_loom/hooks/claude_code.py"
+            ],
+            "timeout": 30
           }
         ]
       }

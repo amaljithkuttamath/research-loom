@@ -16,6 +16,8 @@ header,aside,footer,.bar,.tag,dl{font-family:Inter,system-ui,-apple-system,"Sego
 header{padding-block:clamp(24px,4vw,48px) 20px}
 header p{margin:0;font-size:15px;color:var(--soft);overflow-wrap:anywhere}
 h1{font:650 clamp(26px,3.6vw,38px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 8px;text-wrap:balance}
+details{margin-top:28px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:500 15px/1.3 Inter,system-ui,sans-serif;color:var(--accent)}
+#top p{color:var(--look);margin-top:8px;max-width:70ch}
 #summary{font-size:16px;color:var(--ink);max-width:70ch}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 button{font:500 15px/1.3 Inter,system-ui,sans-serif;color:inherit;cursor:pointer}
@@ -31,7 +33,7 @@ button{font:500 15px/1.3 Inter,system-ui,sans-serif;color:inherit;cursor:pointer
 .s{background:none;color:inherit;border-radius:3px;cursor:pointer;text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding-block:2px}
 .s[data-mark=none]{text-decoration-line:none}
 .solid{text-decoration-style:solid}.dashed{text-decoration-style:dashed}.wavy{text-decoration-style:wavy;text-decoration-thickness:1px!important}.dotted{text-decoration-style:dotted}.double{text-decoration-style:double;text-decoration-thickness:1px!important}
-.s.ok{text-decoration-color:var(--ok)}.s.look{text-decoration-color:var(--look)}.s.gap{text-decoration-color:var(--gap)}.s.neutral{text-decoration-color:var(--neutral)}
+.s.ok{text-decoration-color:color-mix(in srgb,var(--ok) 55%,transparent);text-decoration-thickness:1px}.s.look{text-decoration-color:var(--look)}.s.gap{text-decoration-color:var(--gap)}.s.neutral{text-decoration-color:var(--neutral)}
 .s:hover,.s[aria-pressed=true]{background:var(--sel)}
 .focus .s.quiet{opacity:.4;text-decoration-color:transparent}
 aside{position:sticky;top:20px;font-size:15px;line-height:1.5;max-height:calc(100vh - 40px);overflow:auto;overflow-wrap:anywhere}
@@ -40,6 +42,7 @@ aside h2{font-size:19px;line-height:1.3;margin:0 0 4px}aside p{margin:0 0 12px}.
 .passage{font:16px/1.55 Charter,Georgia,serif;margin:10px 0;padding-inline-start:12px;border-inline-start:3px solid var(--line);color:var(--soft);white-space:pre-line}
 .passage mark{background:var(--sel);color:var(--ink);font-weight:600}
 .ok-t{color:var(--ok)}.look-t{color:var(--look)}.gap-t{color:var(--gap)}
+.from{display:block;width:100%;min-height:44px;padding:10px 0;text-align:start;font-weight:400;background:none;border:0;border-bottom:1px solid var(--line)}.from:hover{color:var(--accent)}
 #close{display:none}
 footer{font-size:15px;border-top:1px solid var(--line);padding-block:28px 48px}footer h2{font-size:19px;margin:0 0 10px}
 footer ul{list-style:none;padding:0;margin:0 0 20px}footer li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}footer a{color:var(--accent)}
@@ -51,7 +54,7 @@ aside.open{display:block}#close{display:block;width:100%;margin-top:16px}}
 </style>
 </head>
 <body>
-<header><p>{{name}}</p><h1 id="headline"></h1><p id="summary"></p>
+<header><p id="asked">{{name}}</p><h1 id="headline"></h1><p id="summary"></p><div id="top"></div>
 <div class="bar"><button id="next">Next to look at</button><button id="focus" aria-pressed="false">Show only what needs a look</button><button id="copy">Copy summary</button></div></header>
 <div class="cols"><main id="report"></main><aside id="detail" aria-live="polite" aria-label="Evidence"></aside></div>
 <footer><h2>Sources</h2><ul id="sources"></ul><div id="lines"></div></footer>
@@ -60,7 +63,8 @@ const V=/*DATA*/null
 const $=id=>document.getElementById(id)
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 const LINK=/!?\[((?:[^\[\]\\]|\\.|\[[^\[\]]*\])*)\]\(<?https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))+>?(?:\s+"[^"]*")?\)/g
-const clean=t=>t.replace(LINK,'$1').replace(/\*\*|__|`/g,'').replace(/(^|[\s(])[*_](?=\S)|(\S)[*_](?=[\s).,;:]|$)/g,'$1$2').replace(/\s*\n\s*(?:>\s?)?/g,' ')
+const TAG=/\s*\[(?:\^[^\]\s]+|background|pending|limit|from\s[^\[\]]{1,80})\](?!:)/gi
+const clean=t=>t.replace(LINK,'$1').replace(TAG,'').replace(/\*\*|__|`/g,'').replace(/(^|[\s(])[*_](?=\S)|(\S)[*_](?=[\s).,;:]|$)/g,'$1$2').replace(/\s*\n\s*(?:>\s?)?/g,' ')
 const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')
 const link=u=>{if(!/^https?:\/\//.test(u))return el('span',u);const a=el('a',short(u));a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
 const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'
@@ -85,15 +89,18 @@ function select(n,scroll){
     }else{const p=el('p','Cited: ');p.append(link(r.address));e.append(p)}
     box.append(e)
   }
+  for(const m of c.marks||[])box.append(el('p',m,'look-t'))
   if(c.nearest){const e=el('div',null,'e');e.append(el('b','Closest passage by shared words','t'),el('p','Loom picked this. Nobody has reviewed it.','soft'),passage(c.nearest),from(c.nearest));box.append(e)}
-  for(const i of c.from){const b=el('button','Drawn from: '+clean(V.claims[i-1].text).slice(0,90));b.onclick=()=>select(i,true);box.append(b)}
+  if(c.from.length)box.append(el('b','Drawn from','t'))
+  for(const i of c.from){const b=el('button',clean(V.claims[i-1].text),'from');b.onclick=()=>select(i,true);box.append(b)}
   const x=el('button','Close');x.id='close';x.onclick=()=>{box.classList.remove('open');marks[n].focus()};box.append(x);box.classList.add('open');box.scrollTop=0
   if(scroll)marks[n].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 
-$('headline').textContent=V.headline;$('summary').textContent=V.summary
-let k=0
-for(const b of V.blocks){
+$('headline').textContent=V.question||V.headline;$('summary').textContent=V.question?V.headline+'. '+V.summary:V.summary;if(V.question)$('asked').textContent='Research brief'
+let k=0,notes=null
+const titled=V.question&&V.blocks[0]?.type==='heading'&&V.blocks[1]?.type==='heading'
+for(const b of titled?V.blocks.slice(1):V.blocks){
   const n=el({heading:'h2',quote:'blockquote'}[b.type]||'p',null,b.type);let at=b.start
   while(k<V.claims.length&&V.claims[k].span.start<b.end){
     const c=V.claims[k++],l=label(c);if(c.span.start<at)continue
@@ -104,7 +111,11 @@ for(const b of V.blocks){
     marks[c.n]=s;n.append(s);at=c.span.end
   }
   n.append(clean(V.markdown.slice(at,b.end)).replace(/^\[\^([^\]]+)\]:/,'$1.'))
-  $('report').append(n)
+  if(b.type==='heading')n.textContent=n.textContent.replace(/^Q\d+[.:)]?\s+/,'')
+  if(b.type==='note'){
+    if(!notes){notes=el('details');notes.append(el('summary','Notes, with every quote and address'));$('report').append(notes)}
+    notes.append(n)
+  }else $('report').append(n)
 }
 for(const s of Object.values(V.sources)){
   const li=el('li');if(s.title)li.append(el('b',s.title),el('br'));li.append(link(s.address),el('br'))
@@ -112,7 +123,7 @@ for(const s of Object.values(V.sources)){
   li.append(el('span',own+(!s.read?'Not read: '+s.reason+(s.detail?' ('+s.detail+')':''):s.complete?'Full text read'+(s.pages?', '+s.pages+' page'+(s.pages>1?'s':''):''):'Partly read: '+s.reason),'soft'));$('sources').append(li)
 }
 if(!Object.keys(V.sources).length)$('sources').append(el('li','This report cites no web addresses.'))
-for(const t of V.header_lines)$('lines').append(el('p',t,'soft'))
+for(const t of V.header_lines)$(/^(Partial|Question not|Not answered)/.test(t)?'top':'lines').append(el('p',t,/^(Partial|Question not|Not answered)/.test(t)?'look-t':'soft'))
 const step=()=>{const list=V.claims.filter(c=>needs(c)&&marks[c.n]);const c=list.find(c=>c.n>(current||0))||list[0];if(c)select(c.n,true)}
 $('next').onclick=step;if(!V.claims.some(needs)){$('next').hidden=true;$('focus').hidden=true}
 document.addEventListener('keydown',e=>{if(e.key==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)step();if(e.key==='Escape'&&$('close')&&current)$('close').click()})

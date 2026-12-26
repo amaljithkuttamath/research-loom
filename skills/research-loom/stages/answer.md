@@ -1,0 +1,31 @@
+# Stage: answer
+
+Search, open the sources, and write a first draft to the report file that `rloom status` names. An early draft is useful: it shows what is still unproven, and that decides the next search.
+
+Lay the report out like this. The headings tell Loom which sentences matter most and which sub-question each one answers.
+
+```markdown
+# Title
+
+## Answer
+Two to six sentences that answer the question directly.[^1]
+
+## Q1 How often does it happen?
+Findings, each sentence with its evidence.[^2]
+
+## Q2 What does it cost when it does?
+...
+
+[^1]: "exact words copied from the source" https://address
+[^2]: "exact words copied from another source" https://address
+```
+
+**Evidence.** {{cite_format}}. This applies to the Answer section too; a mark can be used again.
+
+- Copy the quote from the page itself, 8 to 40 words, without changing or joining anything. Loom opens the address and looks for those exact words.
+- A search result snippet, or a summary your fetch tool wrote, is not the source's wording. Quote only text you saw as the page's own.
+- Give the address where those words stand: the PDF if you read the PDF, not the page that links to it.
+- Some sentences need no quote. Mark what they are at the end: `[from Q1, Q3]` for what you conclude from the findings under those headings, `[limit]` for what you could not find or check, `[background]` for common knowledge. Do not use these to avoid giving evidence.
+- If you could not find something out, say so and mark it `[limit]`. A stated gap makes a brief more useful, not weaker.
+
+Then run `rloom status`.

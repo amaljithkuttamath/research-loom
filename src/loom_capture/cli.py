@@ -40,7 +40,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     ledger = Ledger(args.project)
     if args.command == 'init':
-        print(f'Recording into {ledger.create().root}')
+        print(f'Recording into {ledger.agree().root}')
     elif args.command == 'purge':
         runs = ledger.root.parent / 'runs'
         files = [p for p in [ledger.events_path, *ledger.sources.glob('*.txt'), *(ledger.root.parent / 'texts').glob('*.txt'), *runs.glob('r-*/records.jsonl')] if p.exists()]

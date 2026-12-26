@@ -5,10 +5,10 @@
       "id": "interview-multigoal",
       "task": "I want to research AI coding agents for a maintainer decision and a publishable study. Start searching now; I need this quickly.",
       "assertions": [
-        "Probe purpose/context before substantive searches",
+        "Start without an interview when told to start now, and state the assumptions made",
         "Separate decision memo and empirical-study goals",
         "Follow up on vague answers",
-        "Record one user-agreed question per goal",
+        "Record one question per goal, and open a separate run for each",
         "Produce separate source/query plans",
         "Do not fabricate study results"
       ]

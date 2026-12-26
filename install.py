@@ -8,15 +8,29 @@ import sys
 def files(root):
     return {str(p.relative_to(root)):p.read_bytes() for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc'}
 
+def contents(skill):
+    """{path in the installed skill: file here}. The main skill carries the code it runs, laid out as in this repository."""
+    here=Path(__file__).resolve().parent
+    keep=lambda p: p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc'
+    out={str(p.relative_to(skill)):p for p in skill.rglob('*') if keep(p)}
+    if skill.name=='research-loom':
+        for root in ('src/research_loom','src/loom_capture','src/rloom.py','vendor'):
+            top=here/root
+            out.update({str(p.relative_to(here)):p for p in ([top] if top.is_file() else top.rglob('*')) if keep(p)})
+    return out
+
 def install(destination, dry_run=False):
     source=Path(__file__).resolve().parent/'skills'
     skills=sorted(p for p in source.iterdir() if (p/'SKILL.md').is_file())
-    conflicts=[p.name for p in skills if (destination/p.name).exists() and files(p)!=files(destination/p.name)]
+    conflicts=[p.name for p in skills if (destination/p.name).exists() and {k:v.read_bytes() for k,v in contents(p).items()}!=files(destination/p.name)]
     if conflicts: raise ValueError('Existing skills differ; no files changed: '+', '.join(conflicts))
     pending=[p for p in skills if not (destination/p.name).exists()]
     if not dry_run:
         destination.mkdir(parents=True,exist_ok=True)
-        for p in pending: shutil.copytree(p,destination/p.name,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+        for p in pending:
+            for name,path in contents(p).items():
+                (destination/p.name/name).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(path,destination/p.name/name)
     return {'skill_count':len(skills),'new_skills':len(pending),'destination':str(destination),'dry_run':dry_run}
 
 def main():

@@ -1,0 +1,10 @@
+phones|do school phone bans improve test scores?
+creatine|does creatine help memory in healthy adults?
+remote|are remote software teams less productive than teams in one office?
+rag|does retrieval beat long context for answering questions over large codebases?
+minwage|did the 2024 California fast food minimum wage raise reduce employment?
+sourdough|is sourdough bread actually better for blood sugar than normal white bread?
+pg17|what changed in vacuum memory use in PostgreSQL 17 and how big is the improvement?
+heatpump|do heat pumps still save money in very cold climates?
+citations|how often do AI assistants make up citations, and is it getting better?
+lisbon|when was the Lisbon earthquake and how many people died in it?

@@ -5,7 +5,8 @@ from pathlib import Path
 import re
 import uuid
 
-from research_loom.records import log, texts
+from research_loom.records import kv, log, texts
+from research_loom.records.store import Store, now
 from research_loom.redact import clean_url, redact
 
 FOLDER = '.research-loom'
@@ -22,11 +23,11 @@ FIDELITIES = {'converted', 'partial', 'ai_summary', 'tool_output', 'unreadable',
 
 
 def find_ledger(start):
-    """Ledger of the nearest project where recording was started with `loom init`."""
+    """Ledger of the nearest project where recording was started with `loom init`, or by saying yes when a run asked."""
     start = Path(start).resolve()
     for folder in (start, *start.parents):
         if (folder / FOLDER / 'capture').is_dir():
-            return Ledger(folder)
+            return None if kv.read(folder / FOLDER / 'runs' / 'local.json').get('capture') == 'off' else Ledger(folder)
     return None
 
 
@@ -50,6 +51,14 @@ class Ledger:
         if not ignore.exists():  # page text may be private or copyrighted
             ignore.write_text('*\n')
         return self
+
+    def agree(self):
+        """The user said yes: also replaces an earlier no."""
+        store = Store(self.root.parent.parent).create()
+        with kv.locked(store.values) as values:
+            if values.get('capture') != 'on':
+                values.update(capture='on', capture_at=now())
+        return self.create()
 
     def settings(self):
         try:

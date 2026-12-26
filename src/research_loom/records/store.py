@@ -41,6 +41,7 @@ class Store:
     def __init__(self, project):
         self.root = Path(project).resolve() / FOLDER
         self.runs = self.root / 'runs'
+        self.values = self.runs / 'local.json'  # small shared values, see kv.py; private to this computer
         self.sources = self.root / 'texts'  # not in capture/: that folder means the user agreed to recording
 
     def create(self):
@@ -68,7 +69,7 @@ class Store:
         if missing:
             raise ValueError(f'{record_type} needs {", ".join(sorted(missing))}')
         return log.append(self.path(run_id), {'v': VERSION, 't': record_type, 'id': record_id, 'rev': rev, 'at': now(), 'by': by,
-                                              'writer': 'proof' if record_type in ('Claim', 'Check', 'Report') else 'sources', **fields})
+                                              'writer': {'Run': 'engine', 'Source': 'sources', 'Passage': 'sources'}.get(record_type, 'proof'), **fields})
 
     def view(self, run_id):
         """Current records by type: the highest revision wins, whatever order the lines are in."""
