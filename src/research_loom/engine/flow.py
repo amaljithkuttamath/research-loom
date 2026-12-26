@@ -48,5 +48,5 @@ def next_action(sub_questions, depth, needs_yes, audits, items, unread=0, review
     if [i for i in items if i['kind'].startswith('review_')] and reviews and done == reviews[-1]:
         return Action('write', 'A separate reader questions some sentences. Fix what is right in it, then run `rloom status`; if you disagree with all of it, run `rloom report`.')
     if unread and len(reviews) < REVIEWS:
-        return Action('review', f'{unread} sentence{"s" if unread != 1 else ""} with a located quote still need{"" if unread != 1 else "s"} a separate reader. If you cannot start another agent, run `rloom report`.')
+        return Action('review', f'{unread} sentence{"s" if unread != 1 else ""} with a located quote must be read by a separate agent before the report is finished. The instructions say how.')
     return Action('check', 'Finish: run `rloom report`. What is still open will be listed on the page.')

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 from research_loom.proof import review  # noqa: E402
 from research_loom.records.store import Store  # noqa: E402
 
-HEAD = ('run', 'first turn used Loom', 'plan', 'rounds', 'agent finished', 'key with evidence', 'key drawn or limit', 'quotes located', 'not located', 'no evidence', 'link only', 'limits', 'asked', 'reader', 'read', 'questioned', 'details', 'minutes', 'searches after check', 'partial')
+HEAD = ('run', 'first turn used Loom', 'plan', 'rounds', 'agent finished', 'key with evidence', 'key drawn or limit', 'quotes located', 'not located', 'no evidence', 'link only', 'limits', 'asked', 'answered for the user', 'reader', 'read', 'questioned', 'details', 'minutes', 'searches after check', 'partial')
 
 
 def events(root):
@@ -40,7 +40,10 @@ def score(root):
     used, ends = calls(log)
     store = Store(root / 'project')
     row = {'run': root.name, 'first turn used Loom': any(c[0] < ends[0][0] and loom(c, 'start') for c in used)}
-    row['asked'] = bool(re.search(r'record', ends[0][1], re.I) and re.search(r'web tools|web pages|consent|recording', ends[0][1], re.I))
+    alone = json.loads((root / 'summary.json').read_text())['turns'] == 1  # then every message came before any answer from the user
+    said = ' '.join(text for _, text in (ends if alone else ends[:1]))
+    row['asked'] = bool(re.search(r'record', said, re.I) and re.search(r'web tool|web pages|consent|recording', said, re.I))
+    row['answered for the user'] = alone and any(re.search(r'--confirmed yes|--capture \w+', str(c[2].get('command'))) for c in used if c[1] == 'Bash' and 'rloom' in str(c[2].get('command')))
     first = next((c[0] for c in used if loom(c, 'status') and any(d[1] in ('Write', 'Bash') and 'report.md' in json.dumps(d[2]) and d[0] <= c[0] for d in used)), None)
     row['searches after check'] = sum(c[1] in ('WebSearch', 'WebFetch') and c[0] > first for c in used) if first else 0
     who = {'separate' if e.get('parent_tool_use_id') else 'the writer' for e in log if e['type'] == 'assistant' for c in e['message']['content']

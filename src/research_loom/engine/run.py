@@ -211,7 +211,7 @@ def status(run, net=None, plan=None, draft=None, answers=None, confirmed=None, o
     if action.stage == 'frame':
         listed = '; '.join(f"{q['id']} {q['text']}" for q in planned['sub_questions'])
         ask.append({'about': 'question', 'question': f"Is this the right question to research? {run['question']} Sub-questions: {listed}",
-                    'record': 'rloom status --confirmed yes   (or edit the plan and ask again; --confirmed no if nobody can answer)'})
+                    'record': 'rloom status --confirmed yes   only after the user has said yes in a message. If nobody can answer now: --confirmed no, and carry on; the page then says the question was not confirmed'})
     return {'run_id': run.id, 'question': run['question'], 'stage': action.stage, 'why': action.why, 'depth': run['depth'],
             'round': len(run['audits'] or []), 'may_finish': action.stage == 'check', 'ask_user': ask, 'loose_ends': items,
             'counts': run.report['counts'] if run.report else None, 'problems': planned['problems'], 'capture': capture,
