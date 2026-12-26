@@ -9,10 +9,11 @@ import threading
 from ..redact import clean_url, redact
 from ..sources.address import canonical, is_work, version
 from ..sources.load import Copy, Part, as_record, from_events, from_response, plain_markdown
-from ..sources.versions import copies as other_copies
+from ..sources import notices
+from ..sources.versions import copies as other_copies, linked
 from ..records.store import now, passage_id, source_id
-from . import cite
-from .labels import FIXABLE, WEAKEST, reason_text
+from . import cite, numbers
+from .labels import FIXABLE, NOTICES, WEAKEST, reason_text
 from .match import Stream, closest, locate, long_enough, words
 
 CHECKER = {'name': 'quote_located', 'version': 1}
@@ -69,13 +70,31 @@ class Shelf:
         key, found = canonical(address)[0], []
         if (key, version(address)) in self.more or any(r['route'] != 'cited' for r in self.recent.get(key, [])):
             return
+        # arXiv and Europe PMC hand out the full text themselves, so their cover pages need no link followed
+        pages = [c for c in self.held.get(key, []) if not key.startswith(('arxiv:', 'pmc:')) and c.route == 'cited' and c.origin == 'loom_fetch' and c.identity.get('pdfs')]
         try:
-            for copy in () if self.offline else other_copies(address, key, self.net):
-                if copy.text:
-                    found.append(copy)
+            for source in () if self.offline else [linked(p, self.net) for p in pages] + [other_copies(address, key, self.net)]:
+                for copy in source:
+                    if copy.text:
+                        copy.key = key
+                        found.append(copy)
+                if any(c.route == 'linked_pdf' and c.fetch.get('declared') and c.complete for c in found):
+                    break  # the paper itself was read from start to end
         except Exception:  # an extra copy is a bonus; the cited page keeps its own reason
             pass
         self.more[key, version(address)] = found
+
+    def register(self, key):
+        """Ask the registries about a cited paper, once a month at most."""
+        held = self.held.get(key, [])
+        found = next((c.retraction for c in held if c.retraction), {})
+        if notices.stale(found) and not self.offline:
+            try:
+                found = notices.look_up(key, next((c.identity for c in held if c.identity.get('citation_doi')), {}), self.net)
+            except Exception as error:  # an odd answer from a registry must not lose the report
+                found = notices._answer('could_not_check', reason=type(error).__name__)
+        for copy in self.copies_of(key):
+            copy.retraction = found
 
     def restore(self, record):
         text = (self.stored or self.recent)['read'](record['text_sha256'])
@@ -83,15 +102,18 @@ class Shelf:
             return None  # deleted, or a failure worth trying again
         return Copy(record['address'], record['key'], text, [Part(**p) for p in record['parts']], record.get('markers'),
                     record.get('title', ''), record['route'], record['origin'], record['reason'], record['detail'],
-                    record.get('fetch') or {}, record.get('identity') or {})
+                    record.get('fetch') or {}, record.get('identity') or {}, record.get('retraction') or {})
 
     def copies(self, address):
-        key = canonical(address)[0]
+        return self.copies_of(canonical(address)[0])
+
+    def copies_of(self, key):
         return self.held.get(key, []) + [c for (k, _), found in self.more.items() if k == key for c in found]
 
     def whole(self, address):
         """A copy Loom read from start to end, of the version cited here."""
-        return next((c for c in self.copies(address) if c.complete and c.origin == 'loom_fetch' and version(c.address) == version(address)), None)
+        return next((c for c in self.copies(address) if c.complete and c.origin == 'loom_fetch' and version(c.address) == version(address)
+                     and (c.route != 'linked_pdf' or c.fetch.get('declared'))), None)
 
     def stream(self, copy):
         if id(copy) not in self.streams:
@@ -106,7 +128,7 @@ class Shelf:
         for copy in found:
             hit = locate(quote, self.stream(copy)) if copy.text else None
             if hit:
-                where = 'cited_source' if cited(copy) else 'other_version'
+                where = 'cited_source' if cited(copy) else 'linked_document' if copy.route == 'linked_pdf' else 'other_version'
                 if copy.origin != 'loom_fetch':
                     own = any(c.text for c in found if c.origin == 'loom_fetch')
                     where = 'harness_copy_only' if own else 'harness_copy_only_fetch_failed'
@@ -155,6 +177,8 @@ def judge(evidence, shelf, everything):
     unread = cited[read.index(None)]
     own = shelf.copies(unread)  # the first cited source that was not read in full
     reason, part = next((c.shortfall() for c in own if c.origin == 'loom_fetch' and c.shortfall()[0]), ('fetch_failed', ''))
+    if reason in ('landing', 'linked_document_not_read') and any(c.route == 'linked_pdf' for c in own):
+        reason = 'linked_document_searched'
     return Result('could_not_check', reason=reason, part=part, notes=elsewhere, address=unread, copy=own[0] if own and own[0].text else None)
 
 
@@ -207,6 +231,7 @@ def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, 
                 for address in evidence.addresses[:3]:
                     need[canonical(address)[0], version(address)] = address
         list(pool.map(shelf.load_more, need.values()))
+        list(pool.map(shelf.register, order))
     run_id = run_id or store.new_run(question='', kind='check_only', stage='check', harness='', partial=False)
     writer = Writer(store, run_id, shelf, earlier)
     before = Earlier(earlier)
@@ -214,6 +239,7 @@ def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, 
 
     def place(at):  # offsets into the text that is stored, which has any secrets taken out
         return min(len(redact(markdown[:at])[0]), len(shown)) if removed else at
+    by_claim = {}
     states, named = {}, [before.match(claim) for claim in claims]  # first, because an answer points to sentences below it
     ids = [claim_id for claim_id, _ in named]
     for claim, (claim_id, rev) in zip(claims, named):
@@ -231,6 +257,7 @@ def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, 
             else:
                 writer.held(evidence.addresses[0])
             evidence_rows.append(row)
+        by_claim[claim_id] = [r for _, r in results]
         state = claim_state(claim, [r.state for _, r in results])
         store.add(run_id, 'Claim', claim_id, by='model', run_id=run_id, n=claim.n, text=redact(claim.text)[0], block=claim.block,
                   span={'start': place(claim.start), 'end': place(claim.end)}, kind=claim.kind, evidence=evidence_rows,
@@ -253,6 +280,8 @@ def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, 
             states[claim_id].update(state='conclusion_unresolved', reason='nothing it points to has evidence')
         elif states[claim_id]['state'] == 'limit' and not cite.states_a_limit(claim.text):
             states[claim_id].update(state='no_evidence', reason='marked as a limit, but it states a finding')
+    for claim, claim_id in zip(claims, ids):
+        states[claim_id].update(marks=marks(claim, shelf), numbers=stray(claim, states[claim_id]['state'], by_claim[claim_id], shelf))
     counts = tally(states, writer.values)
     ended = 'checked_offline' if offline else 'checked'
     found = facts([(i, c, states[i]['state']) for i, c in zip(ids, claims)]) if facts else []
@@ -270,6 +299,28 @@ def run(markdown, store, net, events=(), read=None, offline=False, run_id=None, 
     return run_id
 
 
+def marks(claim, shelf):
+    """Notices about the papers a sentence cites, worst first."""
+    found = {c.retraction.get('state') for e in claim.evidence for a in e.addresses for c in shelf.copies(a)}
+    return [state for state in ('retracted', 'concern') if state in found]
+
+
+def stray(claim, state, results, shelf):
+    """Numbers of a located sentence that its passages lack, and those that its sources lack altogether."""
+    if state != 'located':
+        return {}
+    text = cite.bare(claim.text)
+    passages = [r.copy.text[max(0, r.span[0] - CONTEXT):r.span[1] + CONTEXT] for r in results]
+    absent = numbers.missing(text, passages)
+    if not absent:
+        return {}
+    whole = [f'{c.text} {c.title} {c.address}' for r in results for c in shelf.copies_of(r.copy.key)]
+    return {'passage': absent, 'source': [n for n in numbers.missing(text, passages + whole) if n in absent]}
+
+
+SAID = re.compile(r'(?i)retract|withdr[ae]w|expression of concern')
+
+
 def loose_ends(ids, claims, states):
     """Every sentence that is not settled, as items the engine, the hooks and the page all read."""
     out = []
@@ -279,6 +330,12 @@ def loose_ends(ids, claims, states):
             out.append({'kind': state['state'], 'subject_id': claim_id, 'text': ' '.join(redact(claim.text)[0].split())[:200],
                         'reason': state['reason'], 'next_move': MOVES[state['state']], 'fixable': state['state'] in FIXABLE,
                         'n': claim.n, 'key': claim.key})
+        about = {'text': ' '.join(redact(claim.text)[0].split())[:200], 'subject_id': claim_id, 'fixable': True, 'n': claim.n, 'key': claim.key}
+        if NOTICES.keys() & set(state['marks']) and not SAID.search(claim.text):
+            out.append({**about, 'kind': 'retracted_source', 'next_move': 'search_again',
+                        'reason': 'it cites a retracted paper' if 'retracted' in state['marks'] else 'the paper it cites is under an expression of concern'})
+        if state['numbers'].get('source'):
+            out.append({**about, 'kind': 'number_missing', 'next_move': 'reword', 'reason': 'not in the text of the source: ' + ', '.join(state['numbers']['source'])})
     return out
 
 
@@ -349,7 +406,7 @@ class Writer:
             fields = as_record(copy)
             fields['address'] = clean_url(copy.address)
             old = self.known['Source'].get(record_id)
-            if old is None or (old['reason'], old['detail']) != (fields['reason'], fields['detail']):
+            if old is None or (old['reason'], old['detail'], old.get('retraction') or {}) != (fields['reason'], fields['detail'], fields['retraction']):
                 self.store.add(self.run_id, 'Source', record_id, rev=old['rev'] + 1 if old else 1, **fields, markers=markers, complete=copy.complete,
                                text_sha256=digest, fetched_at=now())
             self.used.add(record_id)

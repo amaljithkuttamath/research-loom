@@ -21,6 +21,7 @@ WHERE = {
     'cited_source': 'in the cited source',
     'cited_beside': 'in another source cited near it, not the nearest one',
     'other_version': 'in another copy of the same work',
+    'linked_document': 'in a PDF linked from the cited page',
     'harness_copy_only_fetch_failed': 'in what the agent was shown; Loom could not open the source itself',
     'harness_copy_only': "in the page as the agent's tool received it, not in Loom's own copy",
     'elsewhere_in_report': 'in a source this report cites elsewhere; no source is given beside the quote',
@@ -35,11 +36,15 @@ REASONS = {
     'time_limit': 'only part of the document was read', 'script_built': 'this page builds its text with scripts',
     'short_page': 'the page returned almost no text', 'landing': 'this page describes a paper whose full text Loom did not read',
     'linked_document_not_read': 'this page links to a PDF that Loom did not read',
+    'linked_document_searched': 'not on this page or in the PDFs it links to that Loom read, but the page may stand for another document',
     'abstract_only': 'only the abstract was available',
     'harness_copy': "only the agent's tool copy exists, and it may be shortened",
     'too_short': 'the quote is too short to search for', 'no_address': 'no source is given for these words',
     'text_deleted': 'the stored text was deleted or changed',
 }
+
+
+NOTICES = {'retracted': 'Cites a retracted paper', 'concern': 'Cites a paper under an expression of concern'}
 
 
 def reason_text(reason, part=''):

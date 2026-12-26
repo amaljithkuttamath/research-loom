@@ -1,4 +1,5 @@
-"""Claude Code hooks. SessionStart tells the agent the command; Stop checks the draft and writes the page.
+"""Claude Code hooks. SessionStart tells the agent the command; UserPromptSubmit notes where a turn begins;
+Stop sends an unfinished run back a limited number of times, then checks the draft and writes the page.
 
 A hook must never break a session: any error ends it silently (set LOOM_DEBUG to see why).
 """
@@ -9,7 +10,6 @@ import sys
 
 SRC = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SRC))
-CITED = 3  # this many sentences with evidence make a chat message a report
 
 
 def heartbeat(project):
@@ -31,24 +31,31 @@ def stop(event):
         return None
     heartbeat(project)
     from research_loom.engine import run as engine
-    from research_loom.proof.cite import count_cited
-    run = engine.active(Store(project), event.get('session_id') or '', exact=True)
-    if run is None or event.get('background_tasks'):
+    from research_loom.engine.ending import end_turn
+    session = event.get('session_id') or ''
+    run = engine.active(Store(project), session, exact=True)
+    if run is None:
         return None
-    draft = run.text('draft')
-    said = event.get('last_assistant_message') or ''
-    if not run['ended'] and not count_cited(draft) and count_cited(said) >= CITED:
-        draft = said  # the agent answered in the chat and never wrote the file
-    if not draft.strip() or run['reported'] == engine.digest(draft):
+    done = end_turn(run, session, event.get('prompt_id') or '', event.get('last_assistant_message') or '', can_ask=not event.get('background_tasks'))
+    if done is None:
         return None
-    view = engine.finish(run, offline=True, draft=draft, closing=False)
-    return {'systemMessage': f"Research Loom: {view['headline']}. Page: {run.file('page').as_uri()}"}
+    if 'ask' in done:
+        return {'decision': 'block', 'reason': done['ask']}
+    return {'systemMessage': f"Research Loom: {done['view']['headline']}. Page: {run.file('page').as_uri()}"}
+
+
+def prompt(event):
+    from research_loom.records.store import Store, find_project
+    project = find_project(os.environ.get('CLAUDE_PROJECT_DIR') or event.get('cwd') or '.')
+    if project:
+        from research_loom.engine.ending import begin_turn
+        begin_turn(Store(project), event.get('session_id') or '', event.get('prompt_id') or '')
 
 
 def main():
     try:
         event = json.loads(sys.stdin.buffer.read().decode('utf-8', 'replace'))
-        out = {'SessionStart': session_start, 'Stop': stop}[event['hook_event_name']](event)
+        out = {'SessionStart': session_start, 'UserPromptSubmit': prompt, 'Stop': stop}[event['hook_event_name']](event)
         if out:
             print(json.dumps(out))
     except Exception as error:  # noqa: BLE001

@@ -68,7 +68,7 @@ const TAG=/\s*\[(?:\^[^\]\s]+|background|pending|limit|from\s[^\[\]]{1,80})\](?!
 const clean=t=>t.replace(LINK,'$1').replace(TAG,'').replace(/\*\*|__|`/g,'').replace(/(^|[\s(])[*_](?=\S)|(\S)[*_](?=[\s).,;:]|$)/g,'$1$2').replace(/\s*\n\s*(?:>\s?)?/g,' ')
 const short=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')
 const link=u=>{if(!/^https?:\/\//.test(u))return el('span',u);const a=el('a',short(u));a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
-const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'||!!c.opinion?.concern
+const label=c=>V.labels[c.state],needs=c=>['look','gap'].includes(label(c).tone)||c.state==='could_not_check'||!!c.opinion?.concern||!!c.notice
 const marks={};let current=null
 const flat=t=>t.replace(/\s+/g,' ') // a PDF may break the line after every word
 const passage=id=>{const p=V.passages[id],b=el('div',null,'passage');b.append((p.before?'…':'')+flat(p.before),el('mark',flat(p.text)),flat(p.after)+(p.after?'…':''));return b}
@@ -78,6 +78,7 @@ function select(n,scroll){
   const c=V.claims[n-1],l=label(c),box=$('detail');current=n
   for(const k in marks)marks[k].setAttribute('aria-pressed',k==n)
   box.replaceChildren(el('h2',l.name,l.tone+'-t'),el('p',l.meaning,'soft'))
+  if(c.notice){box.append(el('p',c.notice+'.','look-t'));for(const s of Object.values(V.sources).filter(s=>s.notice.state==='retracted'||s.notice.state==='concern')){if(!c.evidence.some(r=>r.source&&V.sources[r.source].key===s.key))continue;const p=el('p',s.notice.text+' ','soft');if(s.notice.address)p.append(link(s.notice.address));box.append(p);break}}
   for(const r of c.evidence){
     const e=el('div',null,'e')
     if(r.quote){
@@ -116,7 +117,7 @@ for(const b of titled?V.blocks.slice(1):V.blocks){
     const s=el('span',clean(V.markdown.slice(c.span.start,c.span.end)),'s '+l.mark+' '+l.tone+(needs(c)?'':' quiet'))
     s.dataset.mark=l.mark;s.dataset.name=l.name;s.tabIndex=0;s.setAttribute('role','button');s.setAttribute('aria-pressed','false');s.setAttribute('aria-label',s.textContent+' — '+l.name);s.title=l.name
     s.onclick=()=>select(c.n);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(c.n)}}
-    marks[c.n]=s;n.append(s);if(c.opinion?.concern){const q=el('sup','?','q');q.title='The AI reader questions this';n.append(q)}at=c.span.end
+    marks[c.n]=s;n.append(s);if(c.opinion?.concern){const q=el('sup','?','q');q.title='The AI reader questions this';n.append(q)}if(c.notice){const q=el('sup',/retracted/.test(c.notice)?'Retracted':'Concern','q');q.title=c.notice;n.append(q)}at=c.span.end
   }
   n.append(clean(V.markdown.slice(at,b.end)).replace(/^\[\^([^\]]+)\]:/,'$1.'))
   if(b.type==='heading')n.textContent=n.textContent.replace(/^Q\d+[.:)]?\s+/,'')
@@ -127,11 +128,11 @@ for(const b of titled?V.blocks.slice(1):V.blocks){
 }
 for(const s of Object.values(V.sources)){
   const li=el('li');if(s.title)li.append(el('b',s.title),el('br'));li.append(link(s.address),el('br'))
-  const own=s.origin==='loom_fetch'?(s.route==='same_work'?'Another copy of a cited work. ':''):"The agent's own copy. "
-  li.append(el('span',own+(!s.read?'Not read: '+s.reason+(s.detail?' ('+s.detail+')':''):s.complete?'Full text read'+(s.pages?', '+s.pages+' page'+(s.pages>1?'s':''):''):'Partly read: '+s.reason),'soft'));$('sources').append(li)
+  const own=s.origin==='loom_fetch'?(s.route==='same_work'?'Another copy of a cited work. ':s.route==='linked_pdf'?'A PDF linked from a cited page. ':''):"The agent's own copy. "
+  li.append(el('span',own+(!s.read?'Not read: '+s.reason+(s.detail?' ('+s.detail+')':''):s.complete?'Full text read'+(s.pages?', '+s.pages+' page'+(s.pages>1?'s':''):''):'Partly read: '+s.reason),'soft'));if(s.route==='cited'&&s.notice.state!=='not_applicable'){const p=el('span',' '+s.notice.text+' ',/retracted|concern/.test(s.notice.state)?'look-t':'soft');if(s.notice.address)p.append(link(s.notice.address));li.append(p)}$('sources').append(li)
 }
 if(!Object.keys(V.sources).length)$('sources').append(el('li','This report cites no web addresses.'))
-for(const t of V.header_lines)$(/^(Partial|Question not|Not answered)/.test(t)?'top':'lines').append(el('p',t,/^(Partial|Question not|Not answered)/.test(t)?'look-t':'soft'))
+for(const t of V.header_lines)$(/^(Partial|Question not|Not answered|Retracted|Under an|The agent was asked)/.test(t)?'top':'lines').append(el('p',t,/^(Partial|Question not|Not answered|Retracted|Under an)/.test(t)?'look-t':'soft'))
 const step=()=>{const list=V.claims.filter(c=>needs(c)&&marks[c.n]);const c=list.find(c=>c.n>(current||0))||list[0];if(c)select(c.n,true)}
 $('next').onclick=step;if(!V.claims.some(needs)){$('next').hidden=true;$('focus').hidden=true}
 document.addEventListener('keydown',e=>{if(e.key==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)step();if(e.key==='Escape'&&$('close')&&current)$('close').click()})

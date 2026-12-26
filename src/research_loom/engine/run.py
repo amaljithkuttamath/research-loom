@@ -127,6 +127,7 @@ def activate(store, run_id):
         for old in list(runs)[:-50]:
             del runs[old]
         values['latest'] = run_id
+        values.setdefault('touched', {})[session()] = run_id
 
 
 def active(store, session_id, exact=False):
@@ -148,7 +149,7 @@ def find(project='.', run_id=None):
     return run
 
 
-def inspect(run, net=None, offline=False, final=False, draft=None):
+def inspect(run, net=None, offline=False, final=False, draft=None, empty=False):
     """Read the plan and the draft, check the draft if it changed, and return the open items."""
     planned = plans.read(run.text('plan'))
     text = run.text('draft') if draft is None else draft
@@ -158,7 +159,7 @@ def inspect(run, net=None, offline=False, final=False, draft=None):
     run.save(sub_questions=planned['sub_questions'], assumptions=planned['assumptions'], depth=depth)
     print_ = digest(text + repr(planned))
     last = (run['audits'] or [{}])[-1]
-    if not cite.parse(text)[1]:
+    if not cite.parse(text)[1] and not empty:
         return planned, []
     seen = last.get('sha') == print_ and run.report  # a check by the end-of-turn hook is not a round
     if not seen or run.report['ended'] == 'checked_offline' and not offline or final and not offline:
@@ -235,22 +236,25 @@ def submit_review(run, text):
     return stored, problems, len(review.pending(run.store.view(run.id), run.report))
 
 
-def finish(run, net=None, offline=False, draft=None, closing=True):
+def finish(run, net=None, offline=False, draft=None, closing=True, empty=False):
     """Check the report, store it, and write the page. Says what was left undone.
 
     `closing` is False when a turn merely ended: the user may still be about to answer.
+    `empty` allows a page for a run that stopped before anything was written.
     """
     from ..experience.page import render
     from ..experience.view import build_view
     text = run.text('draft') if draft is None else draft
-    if not cite.parse(text)[1]:
+    if not cite.parse(text)[1] and not empty:
         raise LoomError(f"There is no report to finish yet. Write it to {run.file('draft')}")
-    planned, items = inspect(run, net, offline, True, draft)
+    planned, items = inspect(run, net, offline, True, draft, empty)
     action = step(run, planned, items)
     missing = []
     if not planned['sub_questions']:
         missing.append('no plan was written')
-    if any(i['kind'] == 'unanswered' for i in items):
+    if not cite.parse(text)[1]:
+        missing.append('the agent stopped before writing a report')
+    elif any(i['kind'] == 'unanswered' for i in items):
         missing.append('some sub-questions have no answer')
     if action.stage == 'frame':
         missing.append('the sub-questions were not confirmed')
@@ -258,7 +262,9 @@ def finish(run, net=None, offline=False, draft=None, closing=True):
             run.save(confirmed=False)
     elif action.stage in ('answer', 'research'):
         missing.append('it ended before the planned search rounds were used')
-    run.save(partial='; '.join(missing), stage='check', ended=run.report['ended'], reported=digest(text), capture=recorded(run))
+    elif action.stage == 'review' and run['asks'] and not closing:
+        missing.append('no separate reader compared the sentences with their quotes')
+    run.save(partial='; '.join(missing), stage='check', ended=run.report['ended'], ignored=bool(run['asks'] and not closing), reported=digest(text), capture=recorded(run))
     view = build_view(run.id, run.store)
     run.file('page').write_text(render(view, run['question']), encoding='utf-8')
     return view

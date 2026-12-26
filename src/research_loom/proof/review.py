@@ -48,7 +48,7 @@ def flat(text):
 
 
 def sentence(claim):
-    return flat(cite.NOTE.sub('', cite.FLAG.sub('', cite.LINK.sub(lambda m: m[1], claim['text']))))
+    return cite.bare(claim['text'])
 
 
 def tasks(held, report):

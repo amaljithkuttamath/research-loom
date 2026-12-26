@@ -289,6 +289,11 @@ def read_evidence(claim, block, a, b, links, notes, numbered):
                 claim.evidence.append(Evidence('address_only', '', [u], (block.at(s), block.at(e - 1) + 1)))
 
 
+def bare(text):
+    """A sentence as its reader sees it: no note marks, tags or link targets."""
+    return ' '.join(NOTE.sub('', FLAG.sub('', LINK.sub(lambda m: m[1], text))).split())
+
+
 def states_a_limit(text):
     """Does it say something is missing? A finding with [limit] behind it is still a finding. Only English can be judged."""
     plain = NOTE.sub('', FLAG.sub('', LINK.sub(lambda m: m[1], text)))

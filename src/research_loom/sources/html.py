@@ -8,6 +8,8 @@ SKIP = {'script', 'style', 'template'}
 INLINE = set('a abbr acronym b bdi bdo big cite code data del dfn em font i img input ins kbd label mark math mi mn mo mrow ms '
              'mstyle msub msubsup msup mtext nobr output q ruby rb rp rt s samp semantics small span strike strong sub sup svg inf '
              'time tt u var wbr annotation ext-link xref italic bold sc'.split())
+SAME = {'bepress_citation_pdf_url': 'citation_pdf_url', 'eprints.document_url': 'citation_pdf_url', 'bepress_citation_doi': 'citation_doi',
+        'bepress_citation_title': 'citation_title'}  # how two common repository systems name the same facts
 VOID = set('area base br col embed hr img input link meta source track wbr'.split())
 DOWN = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
 UP = str.maketrans('0123456789+-−()', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁽⁾')
@@ -45,6 +47,7 @@ class Reader(HTMLParser):
             self.in_title = True
         elif tag == 'meta':
             name = (attrs.get('name') or attrs.get('property') or '').lower()
+            name = SAME.get(name, name)
             if name and attrs.get('content'):
                 self.meta.setdefault(name, []).append(attrs['content'])
         elif tag == 'link' and 'alternate' in attrs.get('rel', '').lower() and 'pdf' in attrs.get('type', '').lower():

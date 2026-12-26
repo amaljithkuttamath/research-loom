@@ -47,7 +47,7 @@ def show_status(state, out=None):
     items = sorted(state['loose_ends'], key=lambda i: not i['key'])
     for item in items[:25]:
         place = f"C{item['n']}" if item['n'] else ''
-        name = LABELS[item['kind']][0] if item['kind'] in LABELS else {'single_source': 'One source only'}.get(item['kind'], {'review_partly': 'Quote lacks a detail', 'review_contradicted': 'Reader sees a conflict', 'review_not_covered': 'Reader sees no support'}.get(item['kind'], 'Gap'))
+        name = LABELS[item['kind']][0] if item['kind'] in LABELS else {'single_source': 'One source only'}.get(item['kind'], {'retracted_source': 'Retraction notice', 'number_missing': 'Number not in the source', 'review_partly': 'Quote lacks a detail', 'review_contradicted': 'Reader sees a conflict', 'review_not_covered': 'Reader sees no support'}.get(item['kind'], 'Gap'))
         print(f"  {place:<4} {name}{' (' + item['reason'] + ')' if item.get('reason') else ''}: {item['text']}", file=out)
     if len(items) > 25:
         print(f'  and {len(items) - 25} more', file=out)

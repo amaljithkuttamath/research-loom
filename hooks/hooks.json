@@ -1,7 +1,21 @@
 {
-  "description": "Tells the agent the Research Loom command, writes the page when a run ends, and records which sources the agent opened only in projects where you said yes.",
+  "description": "Tells the agent the Research Loom command, sends an unfinished run back at most three times in a turn, writes the page when it ends, and records which sources the agent opened only in projects where you said yes.",
   "hooks": {
     "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/src/research_loom/hooks/claude_code.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
       {
         "hooks": [
           {

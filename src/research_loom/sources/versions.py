@@ -1,4 +1,4 @@
-"""Open copies of the same work: the other arXiv format, and Europe PMC."""
+"""Open copies of the same work: the other arXiv format, Europe PMC, and the open PDFs OpenAlex knows of."""
 import json
 import re
 from urllib.parse import quote, unquote, urlsplit
@@ -7,10 +7,44 @@ from . import html
 from .address import ARXIV
 from .load import Copy, finish, from_response
 
+OPENALEX = 'https://api.openalex.org/works/doi:'
 BASE = 'https://www.ebi.ac.uk/europepmc/webservices/rest/'
 
 
+def linked(cited, net):
+    """PDFs a cover page points to: one hop, nearest first. A declared one is the paper itself; another may be anything."""
+    for address, declared in cited.identity.get('pdfs', []):
+        copy = from_response(net.get(address), route='linked_pdf')
+        if copy.parts and copy.parts[0].kind == 'page':  # anything but a PDF ends the hop
+            copy.address, copy.fetch['declared'] = address, declared
+            yield copy
+
+
 def copies(address, key, net):
+    whole = False
+    for copy in _known(address, key, net):
+        whole = whole or copy.complete
+        yield copy
+    if key.startswith('doi:') and not whole:
+        yield from _open(key[4:], address, net)
+
+
+def _open(doi, address, net):
+    """Open PDFs of one paper elsewhere, three at most. No key and no contact address is sent."""
+    try:
+        places = json.loads(net.get(OPENALEX + quote(doi, safe='/'), robots=False).body).get('locations') or []
+    except (ValueError, AttributeError):
+        return
+    links = [p['pdf_url'] for p in places if p.get('is_oa') and p.get('pdf_url') and p['pdf_url'] != address]
+    for link in list(dict.fromkeys(links))[:3]:
+        copy = from_response(net.get(link), route='same_work')
+        if copy.parts and copy.parts[0].kind == 'page':
+            yield copy
+            if copy.complete:
+                return
+
+
+def _known(address, key, net):
     """Yield further copies, nearest first. Each is labelled as a copy of the same work, not as the cited page."""
     parts = urlsplit(address)
     if key.startswith('arxiv:'):

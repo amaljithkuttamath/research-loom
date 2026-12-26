@@ -1,7 +1,8 @@
 """Assemble stored records into the one export every page and file is made from. Decides nothing."""
 from ..errors import LoomError
 from ..proof import review
-from ..proof.labels import LABELS, WHERE, headline, reason_text, summary
+from ..sources import notices
+from ..proof.labels import LABELS, NOTICES, WHERE, headline, reason_text, summary
 
 
 MARKS = {'single_source': 'Single source. Copies of one article on different sites may be counted twice.'}
@@ -14,6 +15,9 @@ def run_lines(run, report):
     out = []
     if run.get('partial'):
         out.append('Partial: ' + run['partial'])
+    if run.get('ignored'):
+        n = run['asks']
+        out.append(f"The agent was asked {n} time{'' if n == 1 else 's'} to finish or fix this run, and stopped without closing it.")
     if run.get('confirmed') is False:
         out.append('Question not confirmed by the person who asked.')
     out += [f"Not answered: {i['text']}" for i in report['loose_ends'] if i['kind'] == 'unanswered']
@@ -25,6 +29,49 @@ def run_lines(run, report):
                 'nothing': 'Recording was on, but nothing was recorded during this run.',
                 'no_hooks_seen': 'No record of what the agent was shown: hooks have not run here.'}
                .get(run.get('capture'), 'No record of what the agent was shown.'))
+    return out
+
+
+def stray(numbers):
+    """Numbers of the sentence that its quotes do not show. They may be worked out, so this is not called an error."""
+    if not numbers:
+        return []
+    source, passage = numbers['source'], [n for n in numbers['passage'] if n not in numbers['source']]
+    return ([f"Not in the text Loom read of this source: {', '.join(source)}. It may be worked out from other numbers."] if source else []) + \
+        ([f"Not in or near the quoted passage: {', '.join(passage)}. The source has it elsewhere."] if passage else [])
+
+
+def notice(found):
+    """{state, text, address} for one source. Silence from a registry is never worded as a clean bill."""
+    if not found or found['state'] == 'not_applicable':
+        return {'state': 'not_applicable' if found else 'not_checked', 'address': '',
+                'text': 'Retractions: not looked up, because the page names no journal paper.' if found else 'Retraction not checked.'}
+    day = found['checked_at'][:10]
+    if found['state'] == 'could_not_check':
+        why = 'Crossref has no record of this paper' if found['reason'] == 'not_in_crossref' else 'the registry did not answer'
+        return {'state': 'could_not_check', 'address': '', 'text': f'Retraction could not be checked: {why}.'}
+    if found['state'] == 'none_recorded':
+        return {'state': 'none_recorded', 'address': '', 'text': f'No retraction recorded in Crossref as of {day}.'}
+    wanted = notices.RETRACTED if found['state'] == 'retracted' else notices.CONCERN
+    item = max((n for n in found['notices'] if n['type'] in wanted), key=lambda n: (bool(n['address']), n['date']))
+    by = {'publisher': 'publisher', 'retraction-watch': 'Retraction Watch', 'pubmed': 'PubMed', 'title': "the paper's title"}.get(item['source'], item['source'])
+    name = 'Partly retracted' if item['type'] == 'partial_retraction' else 'Retracted' if found['state'] == 'retracted' else 'Expression of concern'
+    return {'state': found['state'], 'address': item['address'], 'text': f"{name}{', ' + item['date'] if item['date'] else ''} (recorded by {by})."}
+
+
+def notice_lines(records, claims):
+    keys = {}
+    for record in records:
+        found = record.get('retraction') or {}
+        if found.get('state', 'not_applicable') != 'not_applicable':
+            keys[record['key']] = (record['title'] or record['address']).rstrip('.'), found['state']
+    out = [f"{'Retracted' if state == 'retracted' else 'Under an expression of concern'}: {title}" for title, state in keys.values() if state in NOTICES]
+    n = sum(bool(c['notice']) for c in claims)
+    if out:
+        out[-1] += f". {n} sentence{' cites' if n == 1 else 's cite'} {'it' if len(out) == 1 else 'these papers'}."
+    failed = sum(state == 'could_not_check' for _, state in keys.values())
+    if keys:
+        out.append(f"Looked for retraction notices on {len(keys)} cited paper{'' if len(keys) == 1 else 's'}" + (f'; {failed} could not be checked.' if failed else '.'))
     return out
 
 
@@ -55,7 +102,8 @@ def build_view(run_id, store):
         near = next((c['passage_ids'][0] for c in checks.get(claim_id, []) if c['kind'] == 'nearest_passage'), None)
         opinion = second.get(claim_id)
         claims.append({'opinion': {'value': opinion['value'], 'concern': review.CONCERNS.get(opinion['value'], ''), 'detail': review.DETAIL if opinion['value'] == 'partly' else '', 'points': opinion['points'], 'notes': opinion['notes']} if opinion else None,
-                       'n': claim['n'], 'text': claim['text'], 'span': claim['span'], 'state': state['state'], 'reason': state['reason'], 'marks': [MARKS[m] for m in state['marks'] if m in MARKS],
+                       'n': claim['n'], 'text': claim['text'], 'span': claim['span'], 'state': state['state'], 'reason': state['reason'], 'marks': [MARKS[m] for m in state['marks'] if m in MARKS] + stray(state.get('numbers')),
+                       'notice': next((NOTICES[m] for m in state['marks'] if m in NOTICES), ''),
                        'evidence': rows, 'nearest': near, 'from': [held['Claim'][i]['n'] for i in claim['from_claims'] if i in held['Claim']]})
     passages = {p['id']: {'text': p['text'], 'before': p['before'], 'after': p['after'], 'source': names[p['source_id']],
                           'label': p['position']['label']} for p in held['Passage'].values() if p['source_id'] in names}
@@ -67,10 +115,10 @@ def build_view(run_id, store):
             'key': record['key'], 'address': record['address'], 'title': record['title'], 'route': record['route'],
             'origin': record['origin'], 'complete': record['complete'], 'read': bool(record['text_sha256']),
             'reason': reason_text(reason, short['label'] if short else '') if reason else '', 'detail': record['detail'],
-            'pages': sum(p['kind'] == 'page' for p in record['parts']), 'fetched_at': record['fetched_at']}
+            'pages': sum(p['kind'] == 'page' for p in record['parts']), 'fetched_at': record['fetched_at'], 'notice': notice(record.get('retraction'))}
     asked = sum(o['value'] in review.CONCERNS for o in second.values())
     lacking = sum(o['value'] == 'partly' for o in second.values())
-    lines = run_lines(held['Run'].get(run_id, {}), report)
+    lines = notice_lines([held['Source'][i] for i in names], claims) + run_lines(held['Run'].get(run_id, {}), report)
     lines.append(f"An AI reader compared {len(second)} of {sum(s['state'] == 'located' for s in report['states'].values())} sentences that have a located quote with their passages, and questions {asked or 'none'}. " + (f'In {lacking} more, the quote does not show every detail. ' if lacking else '') +
                  'This is an opinion, and it can be wrong. It should be another agent than the writer; Loom cannot confirm that it was. Conclusions and limits were not read.' if second else
                  'Support was not reviewed. Loom looks for the quoted words; it does not judge whether they back the sentence.')

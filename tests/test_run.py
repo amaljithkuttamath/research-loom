@@ -381,6 +381,98 @@ class HookTests(RunCase):
         self.assertEqual(self.status()['capture'], 'on')
 
 
+class EndingTests(RunCase):
+    """The agent stops too early: it is asked a limited number of times, then the page says so."""
+
+    def turn(self, turn='t1', session='one'):
+        self.hook('UserPromptSubmit', session=session, prompt_id=turn)
+
+    def stop(self, said='Done.', turn='t1', **extra):
+        return self.hook(prompt_id=turn, last_assistant_message=said, **extra) or {}
+
+    def open(self, **extra):
+        (self.project / '.research-loom').mkdir(exist_ok=True)
+        self.turn()
+        return self.begin(**extra)
+
+    def test_an_unfinished_run_is_asked_about_once_and_then_marked(self):
+        state = self.open()
+        asked = self.stop()
+        self.assertEqual(asked['decision'], 'block')
+        self.assertIn('Next stage: answer', asked['reason'])
+        self.assertIn('Page:', self.stop()['systemMessage'])
+        page = Path(state['paths']['page']).read_text()
+        self.assertIn('the agent stopped before writing a report', page)
+        self.assertIn('was asked 1 time to finish', page)
+        self.assertEqual(self.stop(), {})
+
+    def test_gaps_are_asked_about_and_the_page_names_them(self):
+        state = self.open()
+        self.status(GOOD.replace('## Q2 Weather\nThe spring was unusually wet in the north.[^2]\n\n', ''))
+        self.assertIn('Next stage: research', self.stop()['reason'])
+        self.assertIn('Page:', self.stop()['systemMessage'])
+        self.assertIn('some sub-questions have no answer', Path(state['paths']['page']).read_text())
+
+    def test_text_is_asked_about_twice_and_never_again(self):
+        state = self.open()
+        bad = GOOD.replace('nine of twelve sites failed the first', 'ten of twelve sites failed the first')
+        self.status(bad)
+        self.assertIn('Next stage: write', self.stop()['reason'])
+        Path(state['paths']['draft']).write_text(bad + '\n')
+        self.assertIn('changed after its last check', self.stop()['reason'])
+        self.assertIn('Page:', self.stop()['systemMessage'])
+        self.assertIn('was asked 2 times', Path(state['paths']['page']).read_text())
+        self.turn('t2')
+        self.assertEqual(self.stop(turn='t2'), {})
+
+    def test_never_while_a_person_is_asked_or_work_goes_on(self):
+        self.open()
+        self.assertEqual(self.stop('May I record what the tools return?'), {})
+        self.assertEqual(self.stop('記録してもよいですか？'), {})
+        self.assertEqual(self.stop(background_tasks=[{'id': 'x'}]), {})
+        self.assertEqual(self.stop()['decision'], 'block')
+
+    def test_never_about_a_question_waiting_for_a_yes(self):
+        self.open(plan_text='\n'.join(f'- Q{n}: Question number {n}?' for n in range(1, 6)))
+        self.assertEqual(self.status()['stage'], 'frame')
+        self.assertEqual(self.stop('Please confirm the sub-questions above.'), {})
+
+    def test_never_about_an_older_turn_or_without_a_record_of_the_turn(self):
+        self.begin()
+        self.assertEqual(self.stop(), {})  # UserPromptSubmit has not run
+        self.turn('t2')
+        self.assertEqual(self.stop('It is Tuesday.', turn='t2'), {})
+
+    def test_a_person_editing_between_turns_is_not_the_agent(self):
+        state = self.open()
+        self.status(GOOD)
+        ops.report(self.project, net=self.web)
+        self.assertEqual(self.stop(), {})
+        Path(state['paths']['draft']).write_text(GOOD.replace('unusually wet', 'very wet'))
+        self.turn('t2')
+        self.assertNotIn('decision', self.stop('It is Tuesday.', turn='t2'))
+
+    def test_an_edit_after_the_page_is_checked_again(self):
+        state = self.open()
+        self.status(GOOD)
+        ops.report(self.project, net=self.web)
+        self.turn('t2')
+        Path(state['paths']['draft']).write_text(GOOD.replace('unusually wet', 'very wet'))
+        self.assertIn('changed after its last check', self.stop(turn='t2')['reason'])
+
+    def test_a_finished_run_carries_no_complaint(self):
+        self.open()
+        self.stop()
+        self.status(GOOD)
+        view = ops.report(self.project, net=self.web).data
+        self.assertFalse([x for x in view['header_lines'] if 'was asked' in x])
+
+    def test_it_can_be_switched_off(self):
+        self.open()
+        (self.project / '.research-loom/config.json').write_text('{"ask_to_finish": "never"}')
+        self.assertEqual(self.stop(), {})
+
+
 class GuideTests(RunCase):
     def test_every_stage_has_text_and_the_evidence_rule_is_filled_in(self):
         for stage in STAGES:

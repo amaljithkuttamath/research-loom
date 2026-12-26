@@ -11,6 +11,9 @@ from .address import canonical, is_record_page
 CHECK = re.compile(r'(?i)checking your browser|enable (?:javascript|cookies)|captcha|just a moment|verify (?:that )?you are (?:a )?human')
 
 
+OFFER = re.compile(r'(?i)\W*(?:(?:download|view|read|open|get)\b\W*)?(?:the\s+)?(?:full[ -]?text|pdf|paper|download|article)\b.{0,20}$')
+
+
 @dataclass
 class Part:
     n: int
@@ -31,12 +34,13 @@ class Copy:
     parts: list = field(default_factory=list)
     markers: list = field(default_factory=list)
     title: str = ''
-    route: str = 'cited'  # cited | same_work
+    route: str = 'cited'  # cited | same_work | linked_pdf
     origin: str = 'loom_fetch'  # loom_fetch | harness_event
     reason: str = ''  # why there is no text at all
     detail: str = ''
     fetch: dict = field(default_factory=dict)
     identity: dict = field(default_factory=dict)
+    retraction: dict = field(default_factory=dict)  # what notices.look_up said
 
     @property
     def complete(self):
@@ -85,6 +89,8 @@ def from_response(reply, address=None, route='cited'):
             level, reason = 'partial', 'linked_document_not_read'
         copy.title = (page.meta.get('citation_title') or [page.title])[0]
         copy.identity = {k: page.meta[k][0] for k in ('citation_doi', 'citation_pdf_url') if k in page.meta}
+        if level == 'partial':
+            copy.identity['pdfs'] = linked_pdfs(page, reply.final)
         data = html.page_data(raw) if reason == 'script_built' else ''
         return finish(copy, [('document', '', page.text, level, reason), ('document', 'page data', data, 'partial', reason)],
                       reply.truncated, page.markers)
@@ -97,19 +103,39 @@ def from_response(reply, address=None, route='cited'):
     return finish(copy, [('document', '', raw, 'partial' if short else 'full', 'short_page' if short else '')], reply.truncated)
 
 
+def linked_pdfs(page, address):
+    """Where the paper behind a cover page may be: (address, declared). Declared ones first, then links on the page."""
+    out = {}
+    for link in page.meta.get('citation_pdf_url', []) + page.alternates:
+        try:
+            out[urljoin(address, link).split('#')[0]] = True
+        except ValueError:
+            continue
+    links = site_pdfs(page, address)
+    if 0 < len(links) <= 10:
+        for link in links:
+            out.setdefault(link, False)
+    return [[a, d] for a, d in out.items() if re.match(r'https?://', a)][:3]
+
+
 def points_to_pdf(page, address):
     """A short page linking a few PDFs on its own site is often a cover page for one of them."""
+    return 0 < len(site_pdfs(page, address)) <= 10
+
+
+def site_pdfs(page, address):
+    """Addresses of PDFs on the page's own site, or that the page offers as its download, in page order."""
     host = '.'.join((urlsplit(address).hostname or '').split('.')[-2:])
-    links = set()
-    for link, _ in page.links:
+    links = {}
+    for link, shown in page.links:
         if re.search(r'(?i)\.pdf(?:$|[?#])|/pdf/', link):
             try:
                 link = urljoin(address, link).split('#')[0]
-                if (urlsplit(link).hostname or '').endswith(host):
-                    links.add(link)
+                if (urlsplit(link).hostname or '').endswith(host) or OFFER.match(shown):
+                    links[link] = True
             except ValueError:  # a malformed link on someone's page
                 continue
-    return 0 < len(links) <= 10
+    return list(links)
 
 
 def from_pdf(copy, body, truncated=False):
