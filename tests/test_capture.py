@@ -170,6 +170,24 @@ class AuditTests(Base):
             self.hook(fetched(url, PAGE))
         self.assertEqual(self.labels('https://a.example/x?author=lee https://a.example/x?token=abcd1234efgh http://a.example:abc/x'), ['opened'] * 3)
 
+    def test_unrecorded_fetch_text_counts_as_a_gap(self):
+        self.hook({'hook_event_name': 'PostToolUse', 'tool_name': 'Bash', 'tool_input': {'command': 'curl -s https://a.example/x'},
+                   'tool_response': {'stdout': PAGE}})
+        self.assertEqual(self.labels('"nine of twelve sites failed the first inspection" https://a.example/x'), ['quote_unknown', 'unconfirmed'])
+
+    def test_words_in_the_address_do_not_change_the_label(self):
+        self.hook(fetched('https://a.example/truncated-summary', PAGE))
+        self.assertEqual(self.labels('"nine of twelve sites failed the first inspection" https://a.example/truncated-summary'), ['quote_shown', 'opened'])
+
+    def test_quote_of_redacted_text_still_matches(self):
+        text = 'First set the password: requirement-list before you start.'
+        self.hook(fetched('https://a.example/x', text))
+        self.assertEqual(self.labels('"set the password: requirement-list before you start" https://a.example/x')[0], 'quote_shown')
+
+    def test_unicode_line_separators_keep_the_event(self):
+        self.ledger.add(harness='h', tool='t', kind='search', locator='a\u2028b\x85c', status='ok', links=['https://a.example/x'])
+        self.assertEqual(self.labels('https://a.example/x'), ['search_only'])
+
     def test_grep_counts_as_a_gap(self):
         self.hook({'hook_event_name': 'PostToolUse', 'tool_name': 'Grep', 'tool_input': {}, 'tool_response': {'content': PAGE}})
         self.assertEqual(self.labels('"nine of twelve sites failed the first inspection"'), ['quote_unknown'])

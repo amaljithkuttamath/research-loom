@@ -6,7 +6,7 @@ import unicodedata
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 from .record import Ledger
-from .redact import clean_url
+from .redact import clean_url, redact
 
 MIN_WORDS = 5
 # label: (short text, what it means). Nothing here claims that a source supports a statement.
@@ -190,7 +190,9 @@ class Record:
                 body = plain(ledger.read(digest))
                 cache[digest] = (body, lower(body), ledger.read(digest).lower())  # links live only in the raw text
             return cache[digest]
-        self.gaps = any(e['kind'] == 'other' or (e['kind'] == 'file_read' and not e.get('text_sha256')) for e in self.events)
+        # Text may have reached the agent without being recorded, so a missing quote proves nothing.
+        self.gaps = any(e['kind'] == 'other' or (e['kind'] in ('file_read', 'fetch') and e['status'] != 'failed'
+                                                 and not e.get('text_sha256')) for e in self.events)
         for event in self.events:
             if event['kind'] == 'fetch':
                 key, variant = canonical(event['locator'])
@@ -243,9 +245,9 @@ class Record:
         return ('search_only', self.searched[key]) if key in self.searched else ('not_recorded', None)
 
     def quote(self, quote, cited):
-        hits = []
+        hits, wanted = [], plain(redact(quote)[0])  # stored text is redacted, so compare like with like
         for event, verbatim, body, low in self.texts:
-            span = locate(plain(quote), low)
+            span = locate(wanted, low)
             if span:
                 here = event['kind'] == 'fetch' and canonical(event['locator'])[0] in cited
                 hits.append(((verbatim, here or not cited), event, body, span))

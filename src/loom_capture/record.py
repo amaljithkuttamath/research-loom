@@ -108,7 +108,9 @@ class Ledger:
         """Return (events, number of unreadable lines)."""
         found, bad = [], 0
         if self.events_path.exists():
-            for line in self.events_path.read_text(encoding='utf-8').splitlines():
+            for line in self.events_path.read_text(encoding='utf-8').split('\n'):
+                if not line:
+                    continue
                 try:
                     event = json.loads(line)
                     event['locator'], event['kind'], event['status']

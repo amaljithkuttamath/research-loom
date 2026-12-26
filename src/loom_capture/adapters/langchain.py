@@ -43,7 +43,7 @@ class LoomCapture(AgentMiddleware):
                 except ValueError:
                     data = None
                 if isinstance(data, dict):  # tools that report {"status_code": 404, "text": ...}
-                    code = next((data[k] for k in ('status_code', 'code', 'status') if type(data.get(k)) is int), None)
+                    code = next((data[k] for k in ('status_code', 'code', 'status') if type(data.get(k)) is int and 100 <= data[k] < 600), None)
                     text = next((data[k] for k in ('text', 'content', 'result') if isinstance(data.get(k), str)), text)
                 failed = failed or (code is not None and not 200 <= code < 300)
                 status = 'failed' if failed else 'ok' if code else 'unknown'

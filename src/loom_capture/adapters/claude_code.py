@@ -27,6 +27,7 @@ def split_page(result):
     if start < 0 or end < start:
         return '', result, 'ai_summary', None  # no marker says this is the page itself
     head, body = result[:start], result[start + len(OPEN):end]
+    head = head[head.rfind(' (HTTP '):]  # the page address comes first and can contain any word
     size = re.search(r'(\d+) characters', head)
     size = int(size[1]) if size else None
     if 'truncated' not in head and 'summary' not in head:

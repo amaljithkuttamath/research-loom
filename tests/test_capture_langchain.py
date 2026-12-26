@@ -1,5 +1,6 @@
 """Run a scripted LangChain agent. The model is fake: this tests recording, not agent behaviour."""
 import asyncio
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -10,7 +11,7 @@ sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'tests')]
 try:
     from langchain.agents import create_agent
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-    from langchain_core.messages import AIMessage
+    from langchain_core.messages import AIMessage, ToolMessage
     from langchain_core.tools import tool
     from loom_capture.adapters.langchain import LoomCapture
 except ImportError:
@@ -54,6 +55,14 @@ class LangChainTests(unittest.TestCase):
                 self.assertEqual([i['label'] for i in results[0]['items']], ['quote_shown', 'opened', 'failed', 'not_recorded'])
                 for name in ('locator', 'status', 'http_code', 'kind', 'text_sha256'):
                     self.assertEqual(*[sorted(str(e[name]) for e in Ledger(p).events()[0]) for p in (one, two)], name)
+
+    def test_application_codes_are_not_http_statuses(self):
+        for code in (0, 1):
+            with tempfile.TemporaryDirectory() as project:
+                message = ToolMessage(json.dumps({'status': code, 'text': PAGE}), tool_call_id='1')
+                LoomCapture(project)._record({'name': 'open', 'args': {'url': 'https://a.example/x'}, 'id': '1'}, message)
+                self.assertEqual([i['label'] for i in audit('"nine of twelve sites failed the first inspection" https://a.example/x', project)['items']],
+                                 ['quote_shown', 'unconfirmed'])
 
     def test_recording_errors_do_not_reach_the_agent(self):
         with tempfile.TemporaryDirectory() as project:
